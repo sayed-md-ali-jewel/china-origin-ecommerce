@@ -1,0 +1,191 @@
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import { ICartItem, IBulkTier } from "@/types";
+
+interface CartState {
+  items: ICartItem[];
+  couponCode: string;
+  discountAmount: number;
+  isCartDrawerOpen: boolean;
+  
+  // Actions
+  addItem: (item: Omit<ICartItem, "activePrice">) => void;
+  buyNowItem: (item: Omit<ICartItem, "activePrice">) => void;
+  removeItem: (productId: string, size: string, color: string) => void;
+  updateQuantity: (productId: string, size: string, color: string, quantity: number) => void;
+  clearCart: () => void;
+  setCoupon: (code: string, discount: number) => void;
+  removeCoupon: () => void;
+  toggleCartDrawer: (open?: boolean) => void;
+  
+  // Computed getters
+  getItemCount: () => number;
+  getSubtotal: () => number;
+  getTotalPrice: () => number;
+}
+
+function calculateTierPrice(basePrice: number, quantity: number, tiers: IBulkTier[] = []): number {
+  if (!tiers || tiers.length === 0) return basePrice;
+  const sortedTiers = [...tiers].sort((a, b) => b.minQty - a.minQty);
+  const matched = sortedTiers.find((tier) => {
+    const max = tier.maxQty && tier.maxQty > 0 ? tier.maxQty : Infinity;
+    return quantity >= tier.minQty && quantity <= max;
+  });
+  return matched ? matched.pricePerUnit : basePrice;
+}
+
+export const useCartStore = create<CartState>()(
+  persist(
+    (set, get) => ({
+      items: [],
+      couponCode: "",
+      discountAmount: 0,
+      isCartDrawerOpen: false,
+
+      addItem: (newItem) => {
+        set((state) => {
+          const existingIndex = state.items.findIndex(
+            (item) =>
+              item.productId === newItem.productId &&
+              item.size === newItem.size &&
+              item.color === newItem.color
+          );
+
+          let updatedItems = [...state.items];
+
+          if (existingIndex > -1) {
+            const currentItem = updatedItems[existingIndex];
+            const newQty = currentItem.quantity + newItem.quantity;
+            const activePrice = newItem.isBulkAvailable
+              ? calculateTierPrice(newItem.basePrice, newQty, newItem.bulkPricing)
+              : newItem.basePrice;
+
+            updatedItems[existingIndex] = {
+              ...currentItem,
+              quantity: newQty,
+              activePrice,
+            };
+          } else {
+            const activePrice = newItem.isBulkAvailable
+              ? calculateTierPrice(newItem.basePrice, newItem.quantity, newItem.bulkPricing)
+              : newItem.basePrice;
+
+            updatedItems.push({
+              ...newItem,
+              activePrice,
+            });
+          }
+
+          return { items: updatedItems, isCartDrawerOpen: true };
+        });
+      },
+
+      buyNowItem: (newItem) => {
+        set((state) => {
+          const existingIndex = state.items.findIndex(
+            (item) =>
+              item.productId === newItem.productId &&
+              item.size === newItem.size &&
+              item.color === newItem.color
+          );
+
+          const activePrice = newItem.isBulkAvailable
+            ? calculateTierPrice(newItem.basePrice, newItem.quantity, newItem.bulkPricing)
+            : newItem.basePrice;
+
+          let updatedItems = [...state.items];
+
+          if (existingIndex > -1) {
+            updatedItems[existingIndex] = {
+              ...newItem,
+              activePrice,
+            };
+          } else {
+            updatedItems.push({
+              ...newItem,
+              activePrice,
+            });
+          }
+
+          return { items: updatedItems, isCartDrawerOpen: false };
+        });
+      },
+
+      removeItem: (productId, size, color) => {
+        set((state) => ({
+          items: state.items.filter(
+            (item) =>
+              !(item.productId === productId && item.size === size && item.color === color)
+          ),
+        }));
+      },
+
+      updateQuantity: (productId, size, color, quantity) => {
+        if (quantity <= 0) {
+          get().removeItem(productId, size, color);
+          return;
+        }
+
+        set((state) => {
+          const updatedItems = state.items.map((item) => {
+            if (item.productId === productId && item.size === size && item.color === color) {
+              const activePrice = item.isBulkAvailable
+                ? calculateTierPrice(item.basePrice, quantity, item.bulkPricing)
+                : item.basePrice;
+
+              return {
+                ...item,
+                quantity,
+                activePrice,
+              };
+            }
+            return item;
+          });
+
+          return { items: updatedItems };
+        });
+      },
+
+      clearCart: () => {
+        set({ items: [], couponCode: "", discountAmount: 0 });
+      },
+
+      setCoupon: (code, discount) => {
+        set({ couponCode: code, discountAmount: discount });
+      },
+
+      removeCoupon: () => {
+        set({ couponCode: "", discountAmount: 0 });
+      },
+
+      toggleCartDrawer: (open) => {
+        set((state) => ({
+          isCartDrawerOpen: open !== undefined ? open : !state.isCartDrawerOpen,
+        }));
+      },
+
+      getItemCount: () => {
+        return get().items.reduce((total, item) => total + item.quantity, 0);
+      },
+
+      getSubtotal: () => {
+        return get().items.reduce(
+          (total, item) => total + item.activePrice * item.quantity,
+          0
+        );
+      },
+
+      getTotalPrice: () => {
+        const subtotal = get().getSubtotal();
+        const discount = get().discountAmount;
+        const shipping = subtotal > 150 || subtotal === 0 ? 0 : 15;
+        return Math.max(0, subtotal - discount + shipping);
+      },
+    }),
+    {
+      name: "aura-apparel-cart-storage",
+      skipHydration: false,
+    }
+  )
+);
+

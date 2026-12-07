@@ -1,0 +1,432 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-sans: var(--font-poppins), 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-serif: Georgia, 'Times New Roman', serif;
+    --font-editorial: Georgia, 'Times New Roman', serif;
+    --font-montserrat: var(--font-poppins), 'Poppins', sans-serif;
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%; /* #0f172a slate-900 */
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 221 83% 53%; /* Modern royal blue #2563eb */
+    --primary-foreground: 0 0% 98%;
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 215 16% 47%; /* #64748B */
+    --muted-foreground: 215 16% 47%;
+    --accent: 221 83% 53%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 13% 91%; /* #E5E7EB */
+    --input: 220 13% 91%;
+    --ring: 221 83% 53%;
+    --radius: 0.625rem; /* 10px */
+  }
+
+  .dark {
+    --background: 222 47% 6%;
+    --foreground: 210 40% 98%;
+    --card: 222 47% 8%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 47% 8%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 217 91% 60%;
+    --primary-foreground: 222 47% 11%;
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 215 20% 65%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 217 91% 60%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 217 33% 17%;
+    --input: 217 33% 17%;
+    --ring: 217 91% 60%;
+  }
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+html, body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body, input, button, select, textarea {
+  font-family: var(--font-sans);
+}
+
+.font-heading, .font-montserrat, .font-sans, .font-poppins {
+  font-family: var(--font-sans);
+}
+
+.font-serif, .font-editorial {
+  font-family: var(--font-editorial);
+}
+
+/* Storefront Centralized Typography Scale & 1500px Centered Container */
+.page-container,
+.sf-container {
+  width: 100%;
+  max-width: 1500px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+@media (max-width: 768px) {
+  .page-container,
+  .sf-container {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+.sf-hero-heading {
+  font-family: var(--font-editorial);
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+
+.sf-editorial-heading {
+  font-family: var(--font-editorial);
+  font-size: clamp(24px, 2.5vw, 30px);
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.sf-page-title {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.sf-section-heading {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.sf-card-heading {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.sf-product-name {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.sf-body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.sf-nav {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.sf-btn {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.sf-label {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.sf-helper {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.sf-badge {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Hide number input spinners */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: #334155;
+  font-feature-settings: "rlig" 1, "calt" 1;
+}
+
+/* Custom minimal scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d4d4d8;
+  border-radius: 9999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #3f3f46;
+}
+
+/* Catalog performance optimizations for thousands of products & image variants */
+.content-visibility-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: 300px 450px;
+}
+
+/* Admin Portal: Global Design System Tokens & Poppins Main / Outfit Sidebar Typography */
+.admin-portal {
+  --admin-font-family: var(--font-poppins), 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+  --admin-sidebar-font-family: var(--font-outfit), 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  --admin-primary: #4f46e5;
+  --admin-primary-hover: #4338ca;
+  --admin-primary-soft: #eef2ff;
+  --admin-bg: #f7f8fa;
+  --admin-surface: #ffffff;
+  --admin-surface-muted: #ffffff;
+  --admin-border: #e8eaef;
+  --admin-border-input: #e2e5ec;
+  --admin-text: #111827;
+  --admin-text-secondary: #374151;
+  --admin-text-muted: #6b7280;
+  --admin-success: #15803d;
+  --admin-warning: #d97706;
+  --admin-danger: #e11d48;
+  --admin-radius-sm: 8px;
+  --admin-radius-md: 8px;
+  --admin-radius-lg: 12px;
+  --admin-control-h: 40px;
+
+  /* Centralized Typography Scale */
+  --type-page-title-size: 28px;
+  --type-page-title-weight: 700;
+  --type-section-heading-size: 18px;
+  --type-section-heading-weight: 600;
+  --type-card-heading-size: 14px;
+  --type-card-heading-weight: 600;
+  --type-body-size: 14px;
+  --type-body-weight: 400;
+  --type-label-size: 13px;
+  --type-label-weight: 500;
+  --type-input-size: 14px;
+  --type-input-weight: 400;
+  --type-button-size: 13px;
+  --type-button-weight: 500;
+  --type-table-header-size: 12px;
+  --type-table-header-weight: 600;
+  --type-table-cell-size: 13px;
+  --type-table-cell-weight: 400;
+  --type-helper-size: 12px;
+  --type-helper-weight: 400;
+  --type-badge-size: 11px;
+  --type-badge-weight: 500;
+  --type-meta-size: 11px;
+  --type-meta-weight: 400;
+
+  font-family: var(--admin-font-family);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+  line-height: 1.5;
+  color: var(--admin-text-secondary);
+}
+
+.admin-portal *,
+.admin-portal .font-sans,
+.admin-portal .font-heading,
+.admin-portal .font-montserrat,
+.admin-portal .font-poppins,
+.admin-portal .font-mono {
+  font-family: var(--admin-font-family);
+}
+
+.admin-portal .admin-sidebar-font,
+.admin-portal .admin-sidebar-font * {
+  font-family: var(--admin-sidebar-font-family);
+}
+
+.admin-portal .font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-portal h1,
+.admin-page-title {
+  font-size: var(--type-page-title-size);
+  font-weight: var(--type-page-title-weight);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--admin-text);
+}
+
+.admin-portal h2,
+.admin-section-heading {
+  font-size: var(--type-section-heading-size);
+  font-weight: var(--type-section-heading-weight);
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--admin-text);
+}
+
+.admin-portal h3,
+.admin-card-heading {
+  font-size: var(--type-card-heading-size);
+  font-weight: var(--type-card-heading-weight);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--admin-text);
+}
+
+.admin-portal input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+.admin-portal select,
+.admin-portal textarea {
+  font-size: var(--type-input-size);
+  font-weight: var(--type-input-weight);
+  background-color: var(--admin-surface-muted);
+  border: 1px solid var(--admin-border-input);
+  border-radius: var(--admin-radius-sm) !important;
+  color: var(--admin-text);
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.admin-portal input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"])::placeholder,
+.admin-portal textarea::placeholder {
+  color: #94a3b8;
+}
+
+.admin-portal input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):focus,
+.admin-portal select:focus,
+.admin-portal textarea:focus {
+  background-color: var(--admin-surface);
+  border-color: var(--admin-primary);
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.12);
+  outline: none;
+}
+
+.admin-portal label {
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  color: var(--admin-text-secondary);
+}
+
+.admin-portal button {
+  font-size: var(--type-button-size);
+  font-weight: var(--type-button-weight);
+}
+
+.admin-portal table {
+  font-size: var(--type-table-cell-size);
+  font-weight: var(--type-table-cell-weight);
+  border-collapse: collapse;
+}
+
+.admin-portal table thead th {
+  font-size: var(--type-table-header-size);
+  font-weight: var(--type-table-header-weight);
+  letter-spacing: 0.03em;
+  color: var(--admin-text-muted);
+}
+
+.admin-portal table tbody tr {
+  border-color: var(--admin-border);
+  transition: background-color 120ms ease;
+}
+
+.admin-portal table tbody td {
+  font-size: var(--type-table-cell-size);
+  font-weight: var(--type-table-cell-weight);
+}
+
+.admin-helper-text {
+  font-size: var(--type-helper-size);
+  font-weight: var(--type-helper-weight);
+  color: var(--admin-text-muted);
+}
+
+.admin-badge-text {
+  font-size: var(--type-badge-size);
+  font-weight: var(--type-badge-weight);
+}
+
+.admin-meta-text {
+  font-size: var(--type-meta-size);
+  font-weight: var(--type-meta-weight);
+  color: var(--admin-text-muted);
+}
+
+.dark .admin-portal {
+  --admin-bg: #09090b;
+  --admin-surface: #18181b;
+  --admin-surface-muted: #18181b;
+  --admin-border: #27272a;
+  --admin-border-input: #27272a;
+  --admin-text: #fafafa;
+  --admin-text-secondary: #e4e4e7;
+  --admin-text-muted: #a1a1aa;
+  color: #e4e4e7;
+}
+
+.dark .admin-portal h1,
+.dark .admin-portal h2,
+.dark .admin-portal h3 {
+  color: #fafafa;
+}
+
+.dark .admin-portal label {
+  color: #d4d4d8;
+}
+
+.dark .admin-portal input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+.dark .admin-portal select,
+.dark .admin-portal textarea {
+  background-color: #18181b;
+  border-color: #27272a;
+  color: #f4f4f5;
+}
+
+.dark .admin-portal input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]):focus,
+.dark .admin-portal select:focus,
+.dark .admin-portal textarea:focus {
+  background-color: #09090b;
+  border-color: #6366f1;
+}
+
+

@@ -1,0 +1,231 @@
+"use client";
+
+import { useCartStore } from "@/store/useCartStore";
+import { formatCurrency } from "@/lib/utils";
+import { ShoppingBag, X, Plus, Minus, ArrowRight, Trash2 } from "lucide-react";
+import Link from "next/link";
+import Image from "next/image";
+import { motion, AnimatePresence } from "framer-motion";
+
+export default function CartDrawer() {
+  const {
+    items,
+    isCartDrawerOpen,
+    toggleCartDrawer,
+    updateQuantity,
+    removeItem,
+    getSubtotal,
+    getItemCount,
+  } = useCartStore();
+
+  const subtotal = getSubtotal();
+  const itemCount = getItemCount();
+
+  return (
+    <AnimatePresence>
+      {isCartDrawerOpen && (
+        <div className="fixed inset-0 z-50 overflow-hidden">
+          {/* Backdrop */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
+            onClick={() => toggleCartDrawer(false)}
+          />
+
+          <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", damping: 25, stiffness: 200 }}
+              className="w-screen max-w-md bg-white dark:bg-zinc-950 shadow-2xl flex flex-col"
+            >
+              {/* Header */}
+              <div className="px-6 py-5 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <ShoppingBag className="w-5 h-5 text-zinc-900 dark:text-zinc-100" />
+                  <h2 className="text-lg font-semibold tracking-wide uppercase">
+                    Your Shopping Bag ({itemCount})
+                  </h2>
+                </div>
+                <button
+                  onClick={() => toggleCartDrawer(false)}
+                  className="p-2 text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+                  aria-label="Close cart"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Items List */}
+              <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+                {items.length === 0 ? (
+                  <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-4 text-zinc-500">
+                    <div className="w-16 h-16 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-400">
+                      <ShoppingBag className="w-8 h-8" />
+                    </div>
+                    <div>
+                      <p className="text-base font-medium text-zinc-800 dark:text-zinc-200">
+                        Your bag is currently empty
+                      </p>
+                      <p className="text-sm mt-1">
+                        Explore our latest fashion collections or bulk wholesale offerings.
+                      </p>
+                    </div>
+                    <Link
+                      href="/shop"
+                      onClick={() => toggleCartDrawer(false)}
+                      className="px-6 py-2.5 bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 text-xs uppercase tracking-widest font-medium rounded hover:bg-zinc-800 transition"
+                    >
+                      Start Shopping
+                    </Link>
+                  </div>
+                ) : (
+                  items.map((item) => (
+                    <div
+                      key={`${item.productId}-${item.size}-${item.color}`}
+                      className="flex gap-4 pb-4 border-b border-zinc-100 dark:border-zinc-800"
+                    >
+                      <div className="relative w-20 h-24 bg-zinc-100 dark:bg-zinc-900 rounded overflow-hidden flex-shrink-0">
+                        <Image
+                          src={item.image}
+                          alt={item.title}
+                          fill
+                          className="object-cover"
+                          sizes="80px"
+                        />
+                      </div>
+                      <div className="flex-1 flex flex-col justify-between">
+                        <div>
+                          <div className="flex justify-between items-start">
+                            <h3 className="text-sm font-medium line-clamp-1 text-zinc-900 dark:text-zinc-100">
+                              {item.title}
+                            </h3>
+                            <button
+                              onClick={() => removeItem(item.productId, item.size, item.color)}
+                              className="text-zinc-400 hover:text-red-500 transition ml-2"
+                              title="Remove item"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                          <p className="text-xs text-zinc-500 mt-0.5">
+                            Size: <span className="font-semibold">{item.size}</span> &bull; Color:{" "}
+                            <span className="font-semibold">{item.color}</span>
+                          </p>
+                          {item.isBulkAvailable && item.activePrice < item.basePrice && (
+                            <span className="inline-block mt-1 text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-200 rounded">
+                              Volume Tier Applied
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center justify-between mt-3">
+                          <div className="flex items-center border border-zinc-200 dark:border-zinc-700 rounded">
+                            <button
+                              onClick={() =>
+                                updateQuantity(
+                                  item.productId,
+                                  item.size,
+                                  item.color,
+                                  item.quantity - 1
+                                )
+                              }
+                              className="p-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300"
+                            >
+                              <Minus className="w-3 h-3" />
+                            </button>
+                            <span className="w-8 text-center text-xs font-medium">
+                              {item.quantity}
+                            </span>
+                            <button
+                              onClick={() =>
+                                updateQuantity(
+                                  item.productId,
+                                  item.size,
+                                  item.color,
+                                  item.quantity + 1
+                                )
+                              }
+                              className="p-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300"
+                            >
+                              <Plus className="w-3 h-3" />
+                            </button>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                              {formatCurrency(item.activePrice * item.quantity)}
+                            </p>
+                            {item.quantity > 1 && (
+                              <p className="text-[11px] text-zinc-400">
+                                {formatCurrency(item.activePrice)} each
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+
+              {/* Footer */}
+              {items.length > 0 && (
+                <div className="px-6 py-5 border-t border-zinc-100 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 space-y-3">
+                  {/* Free Delivery Progress Bar */}
+                  <div className="p-3 bg-white dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 space-y-1.5">
+                    <div className="flex justify-between items-center text-xs font-semibold">
+                      <span>
+                        {subtotal >= 150
+                          ? "🎉 You unlocked Free Express Shipping!"
+                          : `Add ${formatCurrency(150 - subtotal)} more for Free Shipping`}
+                      </span>
+                      <span className="text-amber-600 font-bold">
+                        {Math.min(100, Math.round((subtotal / 150) * 100))}%
+                      </span>
+                    </div>
+                    <div className="w-full bg-zinc-100 dark:bg-zinc-700 h-2 rounded-full overflow-hidden">
+                      <div
+                        className="bg-amber-600 h-full rounded-full transition-all duration-500"
+                        style={{
+                          width: `${Math.min(100, Math.round((subtotal / 150) * 100))}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between text-sm">
+                    <span className="text-zinc-500">Subtotal</span>
+                    <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+                      {formatCurrency(subtotal)}
+                    </span>
+                  </div>
+
+                  <div className="pt-2 grid grid-cols-2 gap-2">
+                    <Link
+                      href="/cart"
+                      onClick={() => toggleCartDrawer(false)}
+                      className="w-full py-3 text-center border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 rounded text-xs font-semibold uppercase tracking-wider hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+                    >
+                      View Cart
+                    </Link>
+                    <Link
+                      href="/checkout"
+                      onClick={() => toggleCartDrawer(false)}
+                      className="w-full py-3 text-center bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded text-xs font-semibold uppercase tracking-wider hover:opacity-90 flex items-center justify-center gap-2 transition"
+                    >
+                      Checkout <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          </div>
+        </div>
+      )}
+    </AnimatePresence>
+  );
+}
+

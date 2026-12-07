@@ -1,0 +1,88 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import CartDrawer from "@/components/layout/CartDrawer";
+import { useWishlistStore } from "@/store/useWishlistStore";
+import {
+  DEFAULT_SITE_SETTINGS,
+  ISiteSettingsData,
+} from "@/lib/siteSettingsDefaults";
+
+interface StorefrontShellProps {
+  children: React.ReactNode;
+}
+
+export default function StorefrontShell({ children }: StorefrontShellProps) {
+  const pathname = usePathname();
+  const { data: session, status } = useSession();
+  const syncWithSession = useWishlistStore((s) => s.syncWithSession);
+  const isAdminRoute = pathname?.startsWith("/admin");
+  const [siteSettings, setSiteSettings] = useState<ISiteSettingsData>(
+    DEFAULT_SITE_SETTINGS
+  );
+
+  useEffect(() => {
+    if (isAdminRoute || status === "loading") return;
+    const userId = (session?.user as any)?.id || null;
+    syncWithSession(userId);
+  }, [isAdminRoute, status, session, syncWithSession]);
+
+  useEffect(() => {
+    if (isAdminRoute) return;
+    let cancelled = false;
+    fetch("/api/site-settings")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data?.header && data?.footer) {
+          setSiteSettings(data);
+        }
+      })
+      .catch(() => {
+        // Keep defaults gracefully
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdminRoute]);
+
+  useEffect(() => {
+    if (isAdminRoute) return;
+    const rawFavicon = siteSettings?.header?.faviconUrl?.trim();
+    if (!rawFavicon) return;
+
+    const version = rawFavicon.startsWith("data:")
+      ? String(rawFavicon.length)
+      : encodeURIComponent(rawFavicon.slice(-24));
+    const faviconHref = `/api/favicon?v=${version}`;
+
+    const updateLink = (rel: string) => {
+      let link = document.querySelector<HTMLLinkElement>(`link[rel='${rel}']`);
+      if (!link) {
+        link = document.createElement("link");
+        link.rel = rel;
+        document.head.appendChild(link);
+      }
+      link.href = faviconHref;
+    };
+
+    updateLink("icon");
+    updateLink("shortcut icon");
+  }, [isAdminRoute, siteSettings?.header?.faviconUrl]);
+
+  if (isAdminRoute) {
+    return <div className="min-h-screen flex flex-col flex-1">{children}</div>;
+  }
+
+  return (
+    <>
+      <CartDrawer />
+      <Navbar settings={siteSettings} />
+      <main className="flex-1">{children}</main>
+      <Footer settings={siteSettings} />
+    </>
+  );
+}
