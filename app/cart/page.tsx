@@ -178,13 +178,23 @@ export default function CartPage() {
                                 </Link>
                                 <p className="text-xs text-zinc-500 mt-0.5">
                                   Size: <span className="font-bold">{item.size}</span> &bull; Color:{" "}
-                                  <span className="font-bold">{item.color}</span>
+                                  <span className="font-bold">{item.color}</span> &bull; Qty:{" "}
+                                  <span className="font-bold text-zinc-800 dark:text-zinc-200">
+                                    {item.quantity}
+                                  </span>
                                 </p>
                               </div>
                             </div>
-                            <p className="text-sm font-semibold tabular-nums text-zinc-900 dark:text-zinc-100 shrink-0">
-                              {formatCurrency(item.activePrice)}
-                            </p>
+                            <div className="text-right shrink-0">
+                              <p className="text-sm font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
+                                {formatCurrency(item.activePrice * item.quantity)}
+                              </p>
+                              {item.quantity > 1 && (
+                                <p className="text-[11px] text-zinc-400 tabular-nums">
+                                  {formatCurrency(item.activePrice)} &times; {item.quantity}
+                                </p>
+                              )}
+                            </div>
                           </div>
                         ))}
                       </div>

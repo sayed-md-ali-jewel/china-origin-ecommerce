@@ -136,12 +136,22 @@ export default function CartDrawer() {
                                     {item.title}
                                   </h4>
                                   <p className="text-[11px] text-zinc-500">
-                                    {item.size} &bull; {item.color}
+                                    {item.size} &bull; {item.color} &bull;{" "}
+                                    <span className="font-semibold text-zinc-700 dark:text-zinc-300">
+                                      Qty: {item.quantity}
+                                    </span>
                                   </p>
                                 </div>
-                                <span className="text-xs font-semibold tabular-nums text-zinc-800 dark:text-zinc-200 shrink-0">
-                                  {formatCurrency(item.activePrice)}
-                                </span>
+                                <div className="text-right shrink-0">
+                                  <span className="text-xs font-semibold tabular-nums text-zinc-800 dark:text-zinc-200 block">
+                                    {formatCurrency(item.activePrice * item.quantity)}
+                                  </span>
+                                  {item.quantity > 1 && (
+                                    <span className="text-[10px] text-zinc-400 tabular-nums">
+                                      {formatCurrency(item.activePrice)} &times; {item.quantity}
+                                    </span>
+                                  )}
+                                </div>
                               </div>
                             ))}
                           </div>

@@ -155,12 +155,22 @@ export function CheckoutOrderSummary({
                             {item.title}
                           </p>
                           <p className="text-[11px] text-zinc-500">
-                            {item.color} · Size {item.size}
+                            {item.color} · Size {item.size} ·{" "}
+                            <span className="font-semibold text-zinc-700 dark:text-zinc-300">
+                              Qty {item.quantity}
+                            </span>
                           </p>
                         </div>
-                        <span className="text-[11px] font-semibold tabular-nums text-zinc-700 dark:text-zinc-300 shrink-0">
-                          {formatBDT(item.activePrice)}
-                        </span>
+                        <div className="text-right tabular-nums shrink-0">
+                          <span className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-300 block">
+                            {formatBDT(item.activePrice * item.quantity)}
+                          </span>
+                          {item.quantity > 1 && (
+                            <span className="text-[10px] text-zinc-400">
+                              {formatBDT(item.activePrice)} &times; {item.quantity}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
