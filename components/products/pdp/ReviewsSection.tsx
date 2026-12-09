@@ -119,10 +119,10 @@ export function ReviewsSection({
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
+          <h2 className="font-serif text-2xl font-bold tracking-tight text-[var(--sf-title)] dark:text-white">
             Customer Reviews ({reviews.length || reviewCount})
           </h2>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+          <p className="text-xs text-[var(--sf-subtitle)] dark:text-zinc-400">
             Verified buyer feedback on fabric, drape, and sizing.
           </p>
         </div>
@@ -130,7 +130,7 @@ export function ReviewsSection({
         <button
           type="button"
           onClick={() => setModalOpen(true)}
-          className="inline-flex h-10 items-center gap-2 rounded-xl bg-zinc-950 px-5 text-xs font-bold uppercase tracking-wider text-white hover:bg-zinc-800 transition-colors dark:bg-white dark:text-zinc-950"
+          className="inline-flex h-10 items-center gap-2 rounded-xl bg-[var(--sf-btn-bg)] px-5 text-xs font-bold uppercase tracking-wider text-[var(--sf-btn-text)] hover:bg-[var(--sf-btn-hover)] transition-colors dark:bg-white dark:text-zinc-950"
         >
           <MessageSquarePlus className="h-4 w-4" />
           Write a Review
@@ -251,9 +251,9 @@ export function ReviewsSection({
           aria-label="Write a Review"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
         >
-          <div className="w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800">
-              <h3 className="font-serif text-lg font-bold text-zinc-950 dark:text-white">
+          <div className="w-full max-w-md rounded-2xl border border-[var(--sf-border)] bg-[var(--sf-surface-bg)] p-6 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--sf-border)] dark:border-zinc-800">
+              <h3 className="font-serif text-lg font-bold text-[var(--sf-title)] dark:text-white">
                 Write a Review
               </h3>
               <button
@@ -306,8 +306,8 @@ export function ReviewsSection({
                       onClick={() => setFitScale(opt.val)}
                       className={`h-9 rounded-xl border font-medium transition-colors ${
                         fitScale === opt.val
-                          ? "border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950"
-                          : "border-zinc-200 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
+                          ? "border-[var(--sf-tab-active-bg)] bg-[var(--sf-tab-active-bg)] text-[var(--sf-tab-active-text)] dark:border-white dark:bg-white dark:text-zinc-950"
+                          : "border-[var(--sf-border)] text-[var(--sf-subtitle)] hover:border-[var(--sf-accent)] dark:border-zinc-700 dark:text-zinc-300"
                       }`}
                     >
                       {opt.label}
@@ -325,7 +325,7 @@ export function ReviewsSection({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Crisp drape & comfortable waist"
-                  className="h-10 w-full rounded-xl border border-zinc-200 px-3 dark:border-zinc-700 dark:bg-zinc-800"
+                  className="h-10 w-full rounded-xl border border-[var(--sf-border)] bg-[var(--sf-page-bg)] px-3 text-[var(--sf-title)] focus:outline-none focus:border-[var(--sf-accent)] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                 />
               </div>
 
@@ -339,12 +339,12 @@ export function ReviewsSection({
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="Share details on fabric, stitching, and fit..."
-                  className="w-full rounded-xl border border-zinc-200 p-3 dark:border-zinc-700 dark:bg-zinc-800"
+                  className="w-full rounded-xl border border-[var(--sf-border)] bg-[var(--sf-page-bg)] p-3 text-[var(--sf-title)] focus:outline-none focus:border-[var(--sf-accent)] dark:border-zinc-700 dark:bg-zinc-800 dark:text-white"
                 />
               </div>
 
               <div>
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-zinc-200 px-3 py-2 font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[var(--sf-border)] px-3 py-2 font-medium text-[var(--sf-title)] hover:border-[var(--sf-accent)] dark:border-zinc-700 dark:text-zinc-300">
                   <Camera className="h-4 w-4" />
                   <span>{photoPreview ? "Change Photo" : "Add Photo (Optional)"}</span>
                   <input
@@ -363,18 +363,18 @@ export function ReviewsSection({
                 )}
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[var(--sf-border)] dark:border-zinc-800">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="h-10 rounded-xl border border-zinc-200 px-4 font-medium dark:border-zinc-700"
+                  className="h-10 rounded-xl border border-[var(--sf-border)] px-4 font-medium text-[var(--sf-title)] hover:border-[var(--sf-accent)] dark:border-zinc-700 dark:text-zinc-200"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="h-10 rounded-xl bg-zinc-950 px-5 font-bold uppercase tracking-wider text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-white dark:text-zinc-950"
+                  className="h-10 rounded-xl bg-[var(--sf-btn-bg)] px-5 font-bold uppercase tracking-wider text-[var(--sf-btn-text)] hover:bg-[var(--sf-btn-hover)] disabled:opacity-50 dark:bg-white dark:text-zinc-950"
                 >
                   {submitting ? "Posting..." : "Submit Review"}
                 </button>

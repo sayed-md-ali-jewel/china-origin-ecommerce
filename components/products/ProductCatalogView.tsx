@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import ProductCard from "@/components/products/ProductCard";
@@ -15,6 +15,9 @@ import {
   Grid3X3,
   List,
   SearchX,
+  Loader2,
+  Infinity as InfinityIcon,
+  Hash,
 } from "lucide-react";
 
 interface ProductCatalogViewProps {
@@ -45,6 +48,66 @@ export default function ProductCatalogView({
   const pathname = usePathname();
   const clientSearchParams = useSearchParams();
   const [density, setDensity] = useState<"default" | "large" | "list">("default");
+  const [paginationMode, setPaginationMode] = useState<"scroll" | "pages">("scroll");
+  const [loadedProducts, setLoadedProducts] = useState<IProduct[]>(products);
+  const [scrollPage, setScrollPage] = useState<number>(pagination.page);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    setLoadedProducts(products);
+    setScrollPage(pagination.page);
+  }, [products, pagination.page]);
+
+  const loadMoreProducts = useCallback(async () => {
+    if (loadingMore || scrollPage >= pagination.totalPages) return;
+    setLoadingMore(true);
+    try {
+      const nextPage = scrollPage + 1;
+      const params = new URLSearchParams();
+      Object.entries(searchParams).forEach(([k, v]) => {
+        if (v && k !== "page") params.set(k, v);
+      });
+      if (categorySlug && !params.get("category")) {
+        params.set("category", categorySlug);
+      }
+      params.set("page", String(nextPage));
+      params.set("limit", String(pagination.limit));
+
+      const res = await fetch(`/api/shop/products?${params.toString()}`);
+      if (res.ok) {
+        const data = await res.json();
+        const incoming: IProduct[] = Array.isArray(data.products) ? data.products : [];
+        setLoadedProducts((prev) => {
+          const existingIds = new Set(prev.map((p) => String(p._id)));
+          const unique = incoming.filter((p) => !existingIds.has(String(p._id)));
+          return [...prev, ...unique];
+        });
+        setScrollPage(nextPage);
+      }
+    } catch {
+      // Keep existing products gracefully
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [loadingMore, scrollPage, pagination.totalPages, pagination.limit, searchParams, categorySlug]);
+
+  useEffect(() => {
+    if (paginationMode !== "scroll" || scrollPage >= pagination.totalPages) return;
+    const el = sentinelRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          loadMoreProducts();
+        }
+      },
+      { rootMargin: "200px 0px", threshold: 0.01 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [paginationMode, scrollPage, pagination.totalPages, loadMoreProducts]);
 
   const isBulkFilter = searchParams.isBulkAvailable === "true";
   const currentSort = searchParams.sort || "newest";
@@ -170,23 +233,59 @@ export default function ProductCatalogView({
   };
 
   return (
-    <div className="max-w-[1400px] mx-auto px-4 md:px-8 xl:px-12 py-6 sm:py-8 space-y-6">
+    <div className="sf-container py-6 sm:py-8 space-y-6">
       {/* Page Title */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-zinc-200 dark:border-zinc-800">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-[var(--sf-border)] dark:border-zinc-800">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950 dark:text-white">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[var(--sf-title)] dark:text-white">
             {title}
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="mt-1 text-xs sm:text-sm text-[var(--sf-subtitle)] dark:text-zinc-400">
             {subtitle}
           </p>
         </div>
-        <p
-          aria-live="polite"
-          className="text-xs font-semibold text-zinc-600 dark:text-zinc-300 tabular-nums"
-        >
-          {pagination.total} {pagination.total === 1 ? "result" : "results"}
-        </p>
+        <div className="flex items-center gap-3">
+          {/* Pagination Mode Switcher (Default: Scroll | Clickable Pages) */}
+          <div
+            role="group"
+            aria-label="Pagination mode"
+            className="inline-flex rounded-xl border border-[var(--sf-border)] bg-[var(--sf-surface-bg)] p-0.5 dark:border-zinc-800 dark:bg-zinc-900"
+          >
+            <button
+              type="button"
+              onClick={() => setPaginationMode("scroll")}
+              title="Infinite Scroll"
+              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                paginationMode === "scroll"
+                  ? "bg-[var(--sf-tab-active-bg)] text-[var(--sf-tab-active-text)]"
+                  : "text-[var(--sf-subtitle)] hover:text-[var(--sf-title)]"
+              }`}
+            >
+              <InfinityIcon className="h-3.5 w-3.5" />
+              <span>Scroll</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPaginationMode("pages")}
+              title="Page Numbers"
+              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                paginationMode === "pages"
+                  ? "bg-[var(--sf-tab-active-bg)] text-[var(--sf-tab-active-text)]"
+                  : "text-[var(--sf-subtitle)] hover:text-[var(--sf-title)]"
+              }`}
+            >
+              <Hash className="h-3.5 w-3.5" />
+              <span>Pages</span>
+            </button>
+          </div>
+
+          <p
+            aria-live="polite"
+            className="text-xs font-semibold text-[var(--sf-subtitle)] dark:text-zinc-300 tabular-nums"
+          >
+            {pagination.total} {pagination.total === 1 ? "result" : "results"}
+          </p>
+        </div>
       </div>
 
       {/* Main Grid with Sticky Sidebar */}
@@ -228,7 +327,7 @@ export default function ProductCatalogView({
                   aria-label="4-column grid"
                   className={`rounded-lg p-1.5 ${
                     density === "default"
-                      ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
+                      ? "bg-[var(--sf-tab-active-bg)] text-[var(--sf-tab-active-text)] dark:bg-white dark:text-zinc-950"
                       : "text-zinc-400 hover:text-zinc-700"
                   }`}
                 >
@@ -241,7 +340,7 @@ export default function ProductCatalogView({
                   aria-label="3-column large grid"
                   className={`rounded-lg p-1.5 ${
                     density === "large"
-                      ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
+                      ? "bg-[var(--sf-tab-active-bg)] text-[var(--sf-tab-active-text)] dark:bg-white dark:text-zinc-950"
                       : "text-zinc-400 hover:text-zinc-700"
                   }`}
                 >
@@ -254,7 +353,7 @@ export default function ProductCatalogView({
                   aria-label="List view"
                   className={`rounded-lg p-1.5 ${
                     density === "list"
-                      ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
+                      ? "bg-[var(--sf-tab-active-bg)] text-[var(--sf-tab-active-text)] dark:bg-white dark:text-zinc-950"
                       : "text-zinc-400 hover:text-zinc-700"
                   }`}
                 >
@@ -313,7 +412,7 @@ export default function ProductCatalogView({
                     : "grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 xl:gap-6"
                 }
               >
-                {products.map((product, idx) => (
+                {(paginationMode === "scroll" ? loadedProducts : products).map((product, idx) => (
                   <ProductCard
                     key={product._id}
                     product={product}
@@ -329,23 +428,63 @@ export default function ProductCatalogView({
                 ))}
               </div>
 
-              {/* Pagination */}
-              {pagination.totalPages > 1 && (
-                <div className="pt-8 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+              {/* Dual Pagination: Infinite Scroll (Default) or Page Numbers */}
+              {pagination.totalPages > 1 && paginationMode === "scroll" && (
+                <div ref={sentinelRef} className="pt-8 flex flex-col items-center justify-center gap-2">
+                  {scrollPage < pagination.totalPages ? (
+                    <button
+                      type="button"
+                      onClick={loadMoreProducts}
+                      disabled={loadingMore}
+                      className="inline-flex items-center gap-2 rounded-xl border border-[var(--sf-border)] bg-[var(--sf-surface-bg)] px-5 py-2.5 text-xs font-semibold text-[var(--sf-title)] hover:border-[var(--sf-accent)] transition"
+                    >
+                      {loadingMore ? (
+                        <>
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          Loading more products...
+                        </>
+                      ) : (
+                        <>
+                          Showing {loadedProducts.length} of {pagination.total} &bull; Load More
+                        </>
+                      )}
+                    </button>
+                  ) : (
+                    <p className="text-xs text-[var(--sf-subtitle)]">
+                      All {pagination.total} products loaded
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {pagination.totalPages > 1 && paginationMode === "pages" && (
+                <div className="pt-8 border-t border-[var(--sf-border)] dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3">
                   <Link
                     href={pagination.page > 1 ? buildPageUrl(pagination.page - 1) : "#"}
                     className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-xl border ${
                       pagination.page > 1
-                        ? "border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                        ? "border-[var(--sf-border)] bg-[var(--sf-surface-bg)] text-[var(--sf-title)] hover:border-[var(--sf-accent)] dark:border-zinc-700 dark:hover:bg-zinc-800"
                         : "border-transparent text-zinc-400 pointer-events-none opacity-50"
                     }`}
                   >
                     <ArrowLeft className="w-3.5 h-3.5" /> Previous
                   </Link>
 
-                  <span className="text-xs text-zinc-500 font-semibold tabular-nums">
-                    Page {pagination.page} of {pagination.totalPages}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {Array.from({ length: pagination.totalPages }, (_, i) => i + 1).map((p) => (
+                      <Link
+                        key={p}
+                        href={buildPageUrl(p)}
+                        className={`inline-flex h-9 min-w-[36px] items-center justify-center rounded-lg border px-2.5 text-xs font-bold tabular-nums transition ${
+                          p === pagination.page
+                            ? "border-[var(--sf-tab-active-bg)] bg-[var(--sf-tab-active-bg)] text-[var(--sf-tab-active-text)]"
+                            : "border-[var(--sf-border)] bg-[var(--sf-surface-bg)] text-[var(--sf-title)] hover:border-[var(--sf-accent)]"
+                        }`}
+                      >
+                        {p}
+                      </Link>
+                    ))}
+                  </div>
 
                   <Link
                     href={
@@ -355,7 +494,7 @@ export default function ProductCatalogView({
                     }
                     className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-xl border ${
                       pagination.page < pagination.totalPages
-                        ? "border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                        ? "border-[var(--sf-border)] bg-[var(--sf-surface-bg)] text-[var(--sf-title)] hover:border-[var(--sf-accent)] dark:border-zinc-700 dark:hover:bg-zinc-800"
                         : "border-transparent text-zinc-400 pointer-events-none opacity-50"
                     }`}
                   >

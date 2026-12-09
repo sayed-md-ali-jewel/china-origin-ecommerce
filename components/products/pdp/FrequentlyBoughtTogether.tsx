@@ -57,19 +57,19 @@ export function FrequentlyBoughtTogether({
   }));
 
   return (
-    <section className="rounded-2xl border border-zinc-200/90 bg-white p-5 sm:p-7 shadow-xs space-y-6 dark:border-zinc-800 dark:bg-zinc-900">
+    <section className="rounded-2xl border border-[var(--sf-border)] bg-[var(--sf-surface-bg)] p-5 sm:p-7 shadow-xs space-y-6 dark:border-zinc-800 dark:bg-zinc-900">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-zinc-100 dark:border-zinc-800">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-[var(--sf-border)] dark:border-zinc-800">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400">
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[var(--sf-accent)] dark:text-amber-400">
             <Sparkles className="h-3.5 w-3.5" />
             <span>Complete the Look</span>
           </div>
-          <h2 className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-zinc-950 dark:text-white mt-0.5">
+          <h2 className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-[var(--sf-title)] dark:text-white mt-0.5">
             Frequently Bought Together
           </h2>
         </div>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="text-xs text-[var(--sf-subtitle)] dark:text-zinc-400">
           Curated pairings from the same atelier collection
         </p>
       </div>
@@ -81,7 +81,7 @@ export function FrequentlyBoughtTogether({
           {allCards.map(({ product, isCurrent, image, price }) => (
             <div
               key={product._id}
-              className="group relative flex flex-col rounded-xl border border-zinc-200/90 bg-white shadow-xs overflow-hidden transition-all duration-200 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950"
+              className="group sf-card-hover relative flex flex-col rounded-xl border border-[var(--sf-border)] bg-[var(--sf-surface-bg)] shadow-xs overflow-hidden hover:-translate-y-0.5 dark:border-zinc-800 dark:bg-zinc-950"
             >
               {/* 4:5 Thumbnail */}
               <div className="relative aspect-[4/4.6] w-full overflow-hidden bg-[#F5F5F4] dark:bg-zinc-900">
@@ -116,12 +116,12 @@ export function FrequentlyBoughtTogether({
               {/* Card Body */}
               <div className="flex flex-1 flex-col justify-between p-3 space-y-1.5">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 truncate">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--sf-subtitle)] truncate">
                     {product.brand || "China Origin"}
                   </p>
                   <p
                     title={product.title}
-                    className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 line-clamp-2 leading-snug mt-0.5"
+                    className="text-xs font-semibold text-[var(--sf-title)] dark:text-zinc-100 line-clamp-2 leading-snug mt-0.5"
                   >
                     {product.title}
                   </p>
@@ -199,8 +199,8 @@ export function FrequentlyBoughtTogether({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
-              <Truck className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+            <div className="flex items-center gap-1.5 text-[11px] text-[var(--sf-subtitle)] dark:text-zinc-400">
+              <Truck className="h-3.5 w-3.5 text-[var(--sf-accent)] shrink-0" />
               {combinedTotal >= 2500 ? (
                 <span className="font-semibold text-emerald-700 dark:text-emerald-400">
                   Free nationwide delivery unlocked!

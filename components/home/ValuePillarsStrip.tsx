@@ -27,7 +27,7 @@ export function ValuePillarsStrip({ pillars }: { pillars: IHomePillar[] }) {
 
   return (
     <StorefrontContainer className="-mt-8 sm:-mt-10 relative z-20">
-      <div className="rounded-2xl border border-[var(--sf-border)] bg-[var(--sf-surface-bg)]/95 backdrop-blur-md shadow-[0_12px_36px_-12px_rgba(0,0,0,0.08)] dark:border-zinc-800 dark:bg-zinc-900/95">
+      <div className="rounded-2xl border border-[var(--sf-border)] bg-[var(--sf-surface-bg)] shadow-[0_12px_36px_-12px_rgba(0,0,0,0.08)] dark:border-zinc-800 dark:bg-zinc-900/95">
         <div
           className={`grid grid-cols-1 sm:grid-cols-2 ${
             active.length <= 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"

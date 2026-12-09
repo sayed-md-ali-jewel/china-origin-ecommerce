@@ -402,29 +402,29 @@ export default function ProductDetailsClient({
       {/* Top Breadcrumb + Back + Share */}
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5">
-          <Link href="/" className="hover:text-zinc-900 dark:hover:text-white">
+          <Link href="/" className="text-[var(--sf-subtitle)] hover:text-[var(--sf-accent)] dark:hover:text-white transition-colors">
             Home
           </Link>
-          <ChevronRight className="h-3.5 w-3.5" />
+          <ChevronRight className="h-3.5 w-3.5 text-[var(--sf-subtitle)] opacity-60" />
           <Link
             href={`/${product.category || "shop"}`}
-            className="capitalize hover:text-zinc-900 dark:hover:text-white"
+            className="capitalize text-[var(--sf-subtitle)] hover:text-[var(--sf-accent)] dark:hover:text-white transition-colors"
           >
             {product.category}
           </Link>
           {product.subCategory && (
             <>
-              <ChevronRight className="h-3.5 w-3.5" />
+              <ChevronRight className="h-3.5 w-3.5 text-[var(--sf-subtitle)] opacity-60" />
               <Link
                 href={`/shop?category=${encodeURIComponent(product.subCategory)}`}
-                className="hover:text-zinc-900 dark:hover:text-white"
+                className="text-[var(--sf-subtitle)] hover:text-[var(--sf-accent)] dark:hover:text-white transition-colors"
               >
                 {product.subCategory}
               </Link>
             </>
           )}
-          <ChevronRight className="h-3.5 w-3.5" />
-          <span className="font-medium text-zinc-900 dark:text-zinc-100 truncate max-w-[200px]">
+          <ChevronRight className="h-3.5 w-3.5 text-[var(--sf-subtitle)] opacity-60" />
+          <span className="font-semibold text-[var(--sf-accent)] dark:text-zinc-100 truncate max-w-[200px]">
             {product.title}
           </span>
         </nav>
@@ -505,7 +505,7 @@ export default function ProductDetailsClient({
             {/* Brand + Rating */}
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-[var(--sf-accent)] dark:text-amber-400">
                   {product.brand || "China Origin"} · {product.category} /{" "}
                   {product.subCategory || "Apparel"}
                 </span>
@@ -521,7 +521,7 @@ export default function ProductDetailsClient({
                 </a>
               </div>
 
-              <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950 dark:text-white leading-tight">
+              <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-[var(--sf-title)] dark:text-white leading-tight">
                 {product.title}
               </h1>
             </div>
@@ -531,7 +531,7 @@ export default function ProductDetailsClient({
 
             {/* Short Description */}
             {product.description && (
-              <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-300 line-clamp-3">
+              <p className="text-sm leading-relaxed text-[var(--sf-subtitle)] dark:text-zinc-300 line-clamp-3">
                 {product.description}
               </p>
             )}
@@ -614,7 +614,7 @@ export default function ProductDetailsClient({
                 <button
                   type="button"
                   onClick={() => setSizeGuideOpen(true)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:underline dark:text-amber-400"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--sf-accent)] hover:underline dark:text-amber-400"
                 >
                   <Ruler className="h-3.5 w-3.5" />
                   Size Guide
@@ -646,8 +646,8 @@ export default function ProductDetailsClient({
                         oos
                           ? "border-dashed border-zinc-200 bg-zinc-50 text-zinc-400 line-through hover:border-amber-400 dark:border-zinc-800 dark:bg-zinc-900"
                           : active
-                          ? "border-zinc-950 bg-zinc-950 text-white shadow-sm dark:border-white dark:bg-white dark:text-zinc-950"
-                          : "border-zinc-200 bg-white text-zinc-800 hover:border-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                          ? "border-[var(--sf-tab-active-bg)] bg-[var(--sf-tab-active-bg)] text-[var(--sf-tab-active-text)] shadow-sm dark:border-white dark:bg-white dark:text-zinc-950"
+                          : "border-[var(--sf-border)] bg-[var(--sf-surface-bg)] text-[var(--sf-title)] hover:border-[var(--sf-accent)] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
                       }`}
                     >
                       {sz.name}
@@ -903,14 +903,14 @@ export default function ProductDetailsClient({
 
       {/* You May Also Admire (5 per row on 1400px desktop) */}
       {relatedProducts.length > 0 && (
-        <section className="pt-10 border-t border-zinc-200 dark:border-zinc-800 space-y-6">
+        <section className="pt-10 border-t border-[var(--sf-border)] dark:border-zinc-800 space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="font-serif text-2xl font-bold tracking-tight text-zinc-950 dark:text-white">
+            <h2 className="font-serif text-2xl font-bold tracking-tight text-[var(--sf-title)] dark:text-white">
               You May Also Admire
             </h2>
             <Link
               href="/shop"
-              className="text-xs font-bold uppercase tracking-wider text-amber-700 hover:underline dark:text-amber-400"
+              className="text-xs font-bold uppercase tracking-wider text-[var(--sf-accent)] hover:underline dark:text-amber-400"
             >
               View All
             </Link>
@@ -927,7 +927,7 @@ export default function ProductDetailsClient({
       <RecentlyViewed currentProduct={product} />
 
       {/* Storefront Trust Strip */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-6 dark:border-zinc-800 dark:bg-zinc-900/50">
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 rounded-2xl border border-[var(--sf-border)] bg-[var(--sf-surface-bg)] p-6 dark:border-zinc-800 dark:bg-zinc-900/50">
         {[
           {
             icon: Award,
@@ -953,14 +953,14 @@ export default function ProductDetailsClient({
           const Icon = item.icon;
           return (
             <div key={item.title} className="flex items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white border border-zinc-200 text-amber-600 dark:bg-zinc-950 dark:border-zinc-800">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--sf-page-bg)] border border-[var(--sf-border)] text-[var(--sf-accent)] dark:bg-zinc-950 dark:border-zinc-800">
                 <Icon className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-xs font-bold text-zinc-950 dark:text-white">
+                <p className="text-xs font-bold text-[var(--sf-title)] dark:text-white">
                   {item.title}
                 </p>
-                <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{item.desc}</p>
+                <p className="text-[11px] text-[var(--sf-subtitle)] dark:text-zinc-400">{item.desc}</p>
               </div>
             </div>
           );

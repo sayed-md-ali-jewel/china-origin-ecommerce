@@ -137,15 +137,15 @@ export function ViewportDepartmentsSection() {
               <Link
                 key={cat._id || cat.slug}
                 href={cat.href || `/${cat.slug}`}
-                className="group relative aspect-[4/5] rounded-xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 border border-zinc-200/70 dark:border-zinc-800"
+                className="group relative aspect-[4/5] rounded-xl overflow-hidden bg-zinc-100 dark:bg-zinc-800 border border-[var(--sf-border)] hover:border-[var(--sf-accent)] dark:border-zinc-800 transition-colors"
               >
                 <LazyImage
                   src={cat.image}
                   alt={cat.name}
-                  className="h-full w-full object-cover group-hover:scale-105 transition duration-700 ease-out"
+                  className="h-full w-full object-cover transform-gpu group-hover:scale-[1.06]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-6 sm:p-7 flex flex-col justify-end">
-                  <span className="sf-badge uppercase tracking-widest text-amber-300">
+                  <span className="sf-badge uppercase tracking-widest text-[var(--sf-accent)] brightness-125">
                     {cat.eyebrow || "Collection"}
                   </span>
                   <h3 className="text-2xl font-semibold text-white tracking-tight mt-1">
@@ -156,7 +156,7 @@ export function ViewportDepartmentsSection() {
                       {cat.subCategories.slice(0, 4).join(" • ")}
                     </p>
                   )}
-                  <div className="mt-4 inline-flex items-center gap-2 sf-btn text-white uppercase tracking-wider group-hover:text-amber-300 transition">
+                  <div className="mt-4 inline-flex items-center gap-2 sf-btn w-fit px-3.5 py-2 rounded-lg bg-[var(--sf-btn-bg)] text-[var(--sf-btn-text)] group-hover:bg-[var(--sf-btn-hover)] uppercase tracking-wider transition">
                     Shop {cat.name}{" "}
                     <ArrowRight className="w-3.5 h-3.5 transform group-hover:translate-x-1 transition" />
                   </div>

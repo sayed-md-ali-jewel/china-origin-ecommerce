@@ -29,10 +29,10 @@ export function DeliveryEstimator() {
   }, [selected.minDays, selected.maxDays]);
 
   return (
-    <div className="rounded-2xl border border-zinc-200/90 bg-zinc-50/70 p-4 space-y-3 text-xs dark:border-zinc-800 dark:bg-zinc-900/50">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-zinc-200/70 dark:border-zinc-800">
-        <div className="flex items-center gap-1.5 font-semibold text-zinc-900 dark:text-zinc-100">
-          <MapPin className="h-3.5 w-3.5 text-amber-600" />
+    <div className="rounded-2xl border border-[var(--sf-border)] bg-[var(--sf-surface-bg)] p-4 space-y-3 text-xs dark:border-zinc-800 dark:bg-zinc-900/50">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--sf-border)] dark:border-zinc-800">
+        <div className="flex items-center gap-1.5 font-semibold text-[var(--sf-title)] dark:text-zinc-100">
+          <MapPin className="h-3.5 w-3.5 text-[var(--sf-accent)]" />
           <span>Deliver to</span>
         </div>
         <ModernSelect

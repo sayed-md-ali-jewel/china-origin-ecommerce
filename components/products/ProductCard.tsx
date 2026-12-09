@@ -352,7 +352,17 @@ function ProductCardComponent({
           setHoveredColorIdx(null);
           setQuickAddOpen(false);
         }}
-        className="group relative flex flex-col rounded-xl border border-[var(--sf-border)] bg-[var(--sf-surface-bg)] overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-6px_rgba(0,0,0,0.08)] dark:border-zinc-800 dark:bg-zinc-900"
+        style={
+          isCardHovered
+            ? {
+                borderColor:
+                  "color-mix(in srgb, var(--sf-accent) 42%, var(--sf-border))",
+                boxShadow:
+                  "0 8px 22px -8px color-mix(in srgb, var(--sf-accent) 22%, transparent), 0 2px 8px -2px rgba(0,0,0,0.04)",
+              }
+            : undefined
+        }
+        className="group relative flex flex-col rounded-xl border border-[var(--sf-border)] bg-[var(--sf-surface-bg)] overflow-hidden transition-all duration-300 hover:-translate-y-0.5 dark:border-zinc-800 dark:bg-zinc-900"
       >
         {/* Image Container */}
         <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#F5F5F4] dark:bg-zinc-950">
@@ -463,7 +473,7 @@ function ProductCardComponent({
                     e.stopPropagation();
                     setQuickAddOpen(true);
                   }}
-                  className="w-full h-9 rounded-xl bg-[var(--sf-surface-bg)]/95 backdrop-blur text-[var(--sf-title)] text-[11px] font-bold uppercase tracking-wider shadow-md opacity-0 translate-y-2 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 hover:bg-[var(--sf-btn-bg)] hover:text-[var(--sf-btn-text)] dark:bg-zinc-900/95 dark:text-white dark:hover:bg-white dark:hover:text-zinc-950"
+                  className="w-full h-9 rounded-xl bg-[var(--sf-surface-bg)] border border-[var(--sf-border)] text-[var(--sf-title)] text-[11px] font-bold uppercase tracking-wider shadow-md opacity-0 translate-y-2 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 hover:bg-[var(--sf-btn-bg)] hover:text-[var(--sf-btn-text)] hover:border-[var(--sf-btn-bg)] dark:bg-zinc-900 dark:border-zinc-700 dark:text-white dark:hover:bg-white dark:hover:text-zinc-950"
                 >
                   + Quick Add
                 </button>

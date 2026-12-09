@@ -56,9 +56,9 @@ export function RecentlyViewed({ currentProduct }: RecentlyViewedProps) {
   if (items.length === 0) return null;
 
   return (
-    <section className="pt-10 border-t border-zinc-200 dark:border-zinc-800 space-y-5">
+    <section className="pt-10 border-t border-[var(--sf-border)] dark:border-zinc-800 space-y-5">
       <div className="flex items-center justify-between">
-        <h2 className="font-serif text-xl font-bold tracking-tight text-zinc-950 dark:text-white">
+        <h2 className="font-serif text-xl font-bold tracking-tight text-[var(--sf-title)] dark:text-white">
           Recently Viewed
         </h2>
       </div>
@@ -68,7 +68,7 @@ export function RecentlyViewed({ currentProduct }: RecentlyViewedProps) {
           <Link
             key={item._id}
             href={`/products/${item.slug}`}
-            className="group rounded-xl border border-zinc-200/80 bg-white overflow-hidden transition-all hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900"
+            className="group sf-card-hover rounded-xl border border-[var(--sf-border)] bg-[var(--sf-surface-bg)] overflow-hidden hover:-translate-y-0.5 dark:border-zinc-800 dark:bg-zinc-900"
           >
             <div className="aspect-[4/5] overflow-hidden bg-zinc-100 dark:bg-zinc-950">
               <img
@@ -80,14 +80,14 @@ export function RecentlyViewed({ currentProduct }: RecentlyViewedProps) {
             </div>
             <div className="p-3 space-y-1">
               {item.brand && (
-                <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--sf-subtitle)]">
                   {item.brand}
                 </p>
               )}
-              <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 line-clamp-1">
+              <p className="text-xs font-semibold text-[var(--sf-title)] dark:text-zinc-100 line-clamp-1">
                 {item.title}
               </p>
-              <p className="text-xs font-bold tabular-nums text-zinc-950 dark:text-white">
+              <p className="text-xs font-bold tabular-nums text-[var(--sf-title)] dark:text-white">
                 {formatBDT(item.price)}
               </p>
             </div>

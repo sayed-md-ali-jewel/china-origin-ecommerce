@@ -217,7 +217,7 @@ export default function Navbar({
 
       {/* Main Sticky Navbar */}
       <header
-        className="sticky top-0 z-40 bg-[var(--sf-header-bg)]/95 dark:bg-zinc-950/95 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800 transition-colors"
+        className="sticky top-0 z-40 bg-[var(--sf-header-bg)] dark:bg-zinc-950/95 backdrop-blur-md border-b border-[var(--sf-border)] dark:border-zinc-800 transition-colors"
         onMouseLeave={() => {
           setActiveMegaMenuItem(null);
           setOpenDropdownId(null);
@@ -258,11 +258,11 @@ export default function Navbar({
                   </>
                 ) : (
                   <>
-                    <span className="text-xl sm:text-2xl font-semibold tracking-[0.14em] text-zinc-950 dark:text-white uppercase transition">
+                    <span className="text-xl sm:text-2xl font-semibold tracking-[0.14em] text-[var(--sf-title)] dark:text-white uppercase transition">
                       {header.brandName || BRAND.name}
                     </span>
                     {header.brandTagline && (
-                      <span className="text-[10px] tracking-[0.22em] text-zinc-400 group-hover:text-amber-700 dark:group-hover:text-amber-400 uppercase -mt-0.5 transition">
+                      <span className="text-[10px] tracking-[0.22em] text-[var(--sf-subtitle)] group-hover:text-[var(--sf-menu-hover)] dark:group-hover:text-amber-400 uppercase -mt-0.5 transition">
                         {header.brandTagline}
                       </span>
                     )}

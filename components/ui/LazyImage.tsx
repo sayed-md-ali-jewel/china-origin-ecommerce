@@ -76,7 +76,7 @@ export function LazyImage({
           setLoaded(true);
           onImageError?.();
         }}
-        className={`${className} transition-opacity duration-300 ${
+        className={`${className} transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
           loaded ? "opacity-100" : "opacity-0"
         }`}
         {...rest}
