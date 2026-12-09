@@ -51,14 +51,14 @@ export const useWishlistStore = create<WishlistState>()(
               body: JSON.stringify({ productIds: guestIds }),
             });
           } else {
-            res = await fetch("/api/wishlist");
+            res = await fetch("/api/wishlist?idsOnly=true");
           }
 
           if (res.ok) {
             const data = await res.json();
             set({
               authIds: Array.isArray(data.ids) ? data.ids : [],
-              authProducts: Array.isArray(data.wishlist) ? data.wishlist : [],
+              authProducts: Array.isArray(data.wishlist) ? data.wishlist : get().authProducts,
               guestIds: guestIds.length > 0 ? [] : get().guestIds,
               syncedUserId: userId,
             });

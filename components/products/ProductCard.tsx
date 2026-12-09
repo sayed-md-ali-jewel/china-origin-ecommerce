@@ -10,6 +10,7 @@ import { STANDARD_COLORS } from "@/lib/constants";
 import { useCartStore } from "@/store/useCartStore";
 import { useWishlistStore } from "@/store/useWishlistStore";
 import { formatBDT } from "./pdp/formatBDT";
+import { LazyImage } from "@/components/ui/LazyImage";
 import {
   Heart,
   ShoppingBag,
@@ -267,10 +268,10 @@ function ProductCardComponent({
           href={pdpHref}
           className="relative aspect-[4/5] w-full sm:w-44 shrink-0 overflow-hidden rounded-xl bg-[#F5F5F4] dark:bg-zinc-950"
         >
-          <img
+          <LazyImage
             src={primaryImage}
             alt={product.title}
-            loading={priority ? "eager" : "lazy"}
+            priority={priority}
             className="h-full w-full object-cover"
           />
         </Link>
@@ -362,11 +363,11 @@ function ProductCardComponent({
               </div>
             ) : (
               <>
-                <img
+                <LazyImage
                   src={primaryImage}
                   alt={product.title}
-                  loading={priority ? "eager" : "lazy"}
-                  onError={() => setImgError(true)}
+                  priority={priority}
+                  onImageError={() => setImgError(true)}
                   className={`h-full w-full object-cover transition-all duration-500 ${
                     isSoldOut ? "opacity-55 grayscale-[30%]" : ""
                   } ${
@@ -375,14 +376,12 @@ function ProductCardComponent({
                       : "opacity-100 group-hover:scale-[1.03]"
                   }`}
                 />
-                {secondaryImage !== primaryImage && (
+                {secondaryImage !== primaryImage && isCardHovered && (
                   <img
                     src={secondaryImage}
                     alt={`${product.title} alternate view`}
                     loading="lazy"
-                    className={`absolute inset-0 h-full w-full object-cover transition-all duration-500 ${
-                      isCardHovered ? "opacity-100 scale-105" : "opacity-0 scale-100"
-                    }`}
+                    className="absolute inset-0 h-full w-full object-cover transition-all duration-500 opacity-100 scale-105"
                   />
                 )}
               </>

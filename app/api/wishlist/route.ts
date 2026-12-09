@@ -33,9 +33,17 @@ export async function GET(req: Request) {
     await connectToDatabase();
     const { searchParams } = new URL(req.url);
     const idsParam = searchParams.get("ids");
+    const idsOnly = searchParams.get("idsOnly") === "true";
 
     const session = await getServerSession(authOptions);
     if (session?.user) {
+      if (idsOnly) {
+        const user = await findSessionUser(session, false);
+        const ids = Array.isArray(user?.wishlist)
+          ? user.wishlist.map((id: any) => String(id))
+          : [];
+        return NextResponse.json({ ids });
+      }
       const user = await findSessionUser(session, true);
       const rawList = (user?.wishlist || []) as any[];
       const validProducts = rawList.filter((p) => p && p._id && p.isActive !== false);

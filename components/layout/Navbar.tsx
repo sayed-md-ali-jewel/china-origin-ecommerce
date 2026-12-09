@@ -43,10 +43,35 @@ import {
   Loader2,
 } from "lucide-react";
 
+let cachedDepartments: MegaMenuDepartment[] | null = null;
+let inFlightDepartments: Promise<MegaMenuDepartment[] | null> | null = null;
+
+function fetchDepartmentsOnce(): Promise<MegaMenuDepartment[] | null> {
+  if (cachedDepartments) return Promise.resolve(cachedDepartments);
+  if (!inFlightDepartments) {
+    inFlightDepartments = fetch("/api/departments?activeOnly=true")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (Array.isArray(data?.departments)) {
+          cachedDepartments = data.departments;
+          return data.departments as MegaMenuDepartment[];
+        }
+        return null;
+      })
+      .catch(() => null)
+      .finally(() => {
+        inFlightDepartments = null;
+      });
+  }
+  return inFlightDepartments;
+}
+
 export default function Navbar({
   settings = DEFAULT_SITE_SETTINGS,
+  isLoading = false,
 }: {
   settings?: ISiteSettingsData;
+  isLoading?: boolean;
 }) {
   const pathname = usePathname();
   const { data: session } = useSession();
@@ -91,18 +116,18 @@ export default function Navbar({
     .sort((a, b) => (a.order || 0) - (b.order || 0));
 
   const [activeMegaMenuItem, setActiveMegaMenuItem] = useState<INavItem | null>(null);
-  const [departments, setDepartments] = useState<MegaMenuDepartment[]>([]);
+  const [departments, setDepartments] = useState<MegaMenuDepartment[]>(
+    () => cachedDepartments || []
+  );
 
   useEffect(() => {
+    if (cachedDepartments) return;
     let cancelled = false;
-    fetch("/api/departments?activeOnly=true")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (!cancelled && Array.isArray(data?.departments)) {
-          setDepartments(data.departments);
-        }
-      })
-      .catch(() => {});
+    fetchDepartmentsOnce().then((depts) => {
+      if (!cancelled && depts) {
+        setDepartments(depts);
+      }
+    });
     return () => {
       cancelled = true;
     };
@@ -248,7 +273,18 @@ export default function Navbar({
 
             {/* Dynamic Desktop Navigation */}
             <nav className="hidden lg:flex items-center space-x-7">
-              {activeNavItems.map((item) => {
+              {isLoading ? (
+                <div className="flex items-center space-x-6" aria-label="Loading navigation">
+                  {[44, 58, 42, 46, 54, 78].map((w, idx) => (
+                    <div
+                      key={idx}
+                      style={{ width: `${w}px` }}
+                      className="h-3.5 rounded-full bg-zinc-200 dark:bg-zinc-800 animate-pulse"
+                    />
+                  ))}
+                </div>
+              ) : (
+                activeNavItems.map((item) => {
                 const enabledChildren = (item.children || []).filter((c) => c.enabled !== false);
                 const hasMega = Boolean(item.megaMenuKey);
                 const hasDropdown = !hasMega && enabledChildren.length > 0;
@@ -367,7 +403,8 @@ export default function Navbar({
                     )}
                   </div>
                 );
-              })}
+              })
+              )}
             </nav>
 
             {/* Right Action Icons */}

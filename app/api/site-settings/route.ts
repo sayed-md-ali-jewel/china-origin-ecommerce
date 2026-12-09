@@ -9,8 +9,21 @@ import { DEFAULT_SITE_SETTINGS } from "@/lib/siteSettingsDefaults";
 
 export const dynamic = "force-dynamic";
 
+const CACHE_TTL_MS = 60_000;
+const g = globalThis as typeof globalThis & {
+  __siteSettingsCache?: { data: any; expiresAt: number };
+};
+
 export async function GET() {
   try {
+    if (g.__siteSettingsCache && g.__siteSettingsCache.expiresAt > Date.now()) {
+      return NextResponse.json(g.__siteSettingsCache.data, {
+        headers: {
+          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+        },
+      });
+    }
+
     await connectToDatabase();
     let doc: any = await SiteSettings.findOne({ key: "global" }).lean();
 
@@ -38,9 +51,14 @@ export async function GET() {
       },
     };
 
+    g.__siteSettingsCache = {
+      data: merged,
+      expiresAt: Date.now() + CACHE_TTL_MS,
+    };
+
     return NextResponse.json(merged, {
       headers: {
-        "Cache-Control": "no-store, max-age=0",
+        "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
       },
     });
   } catch (error: any) {
@@ -71,6 +89,7 @@ export async function PUT(req: Request) {
       { upsert: true, new: true, strict: false }
     ).lean();
 
+    g.__siteSettingsCache = undefined;
     revalidatePath("/", "layout");
 
     return NextResponse.json({
