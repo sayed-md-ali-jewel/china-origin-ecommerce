@@ -27,15 +27,16 @@ export function FrequentlyBoughtTogether({
   companions,
   onAddBundle,
 }: FrequentlyBoughtTogetherProps) {
-  const bundleItems = companions.slice(0, 2);
+  const bundleItems = companions
+    .filter((p) => p._id !== currentProduct._id)
+    .slice(0, 3);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(
-    () => new Set([currentProduct._id, ...bundleItems.map((p) => p._id)]),
+    () => new Set(bundleItems.map((p) => p._id)),
   );
 
   if (bundleItems.length === 0) return null;
 
   const toggleId = (id: string) => {
-    if (id === currentProduct._id) return;
     setSelectedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
@@ -48,27 +49,18 @@ export function FrequentlyBoughtTogether({
     p.salePrice && p.salePrice > 0 ? p.salePrice : p.basePrice || p.price || 0;
 
   const selectedCompanions = bundleItems.filter((p) => selectedIds.has(p._id));
-  const selectedAll = [currentProduct, ...selectedCompanions];
-  const combinedTotal =
-    currentPrice +
-    selectedCompanions.reduce((sum, p) => sum + getProductPrice(p), 0);
+  const combinedTotal = selectedCompanions.reduce(
+    (sum, p) => sum + getProductPrice(p),
+    0
+  );
 
-  const allCards = [
-    {
-      product: currentProduct,
-      isCurrent: true,
-      image: currentImage,
-      price: currentPrice,
-      checked: true,
-    },
-    ...bundleItems.map((item) => ({
-      product: item,
-      isCurrent: false,
-      image: item.images?.[0] || currentImage,
-      price: getProductPrice(item),
-      checked: selectedIds.has(item._id),
-    })),
-  ];
+  const allCards = bundleItems.map((item) => ({
+    product: item,
+    isCurrent: false,
+    image: item.images?.[0] || currentImage,
+    price: getProductPrice(item),
+    checked: selectedIds.has(item._id),
+  }));
 
   return (
     <section className="rounded-2xl border border-zinc-200/90 bg-white p-5 sm:p-7 shadow-xs space-y-6 dark:border-zinc-800 dark:bg-zinc-900">
@@ -180,27 +172,30 @@ export function FrequentlyBoughtTogether({
                 Look Summary
               </span>
               <span className="rounded-full bg-zinc-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-                {selectedAll.length} item{selectedAll.length === 1 ? "" : "s"}
+                {selectedCompanions.length} item{selectedCompanions.length === 1 ? "" : "s"}
               </span>
             </div>
 
             <div className="divide-y divide-zinc-200/70 dark:divide-zinc-800 text-xs">
-              {selectedAll.map((item, idx) => (
-                <div
-                  key={item._id}
-                  className="flex items-center justify-between gap-2 py-2"
-                >
-                  <span className="text-zinc-600 dark:text-zinc-300 truncate">
-                    {idx === 0 ? "★ " : ""}
-                    {item.title}
-                  </span>
-                  <span className="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100 shrink-0">
-                    {formatBDT(
-                      idx === 0 ? currentPrice : getProductPrice(item),
-                    )}
-                  </span>
-                </div>
-              ))}
+              {selectedCompanions.length === 0 ? (
+                <p className="py-3 text-zinc-400">
+                  Select at least one companion product to add to your bag.
+                </p>
+              ) : (
+                selectedCompanions.map((item) => (
+                  <div
+                    key={item._id}
+                    className="flex items-center justify-between gap-2 py-2"
+                  >
+                    <span className="text-zinc-600 dark:text-zinc-300 truncate">
+                      {item.title}
+                    </span>
+                    <span className="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100 shrink-0">
+                      {formatBDT(getProductPrice(item))}
+                    </span>
+                  </div>
+                ))
+              )}
             </div>
           </div>
 
@@ -229,12 +224,13 @@ export function FrequentlyBoughtTogether({
 
             <button
               type="button"
-              onClick={() => onAddBundle(selectedAll)}
-              className="w-full inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-zinc-950 px-5 text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-zinc-800 active:scale-[0.99] transition-all dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+              disabled={selectedCompanions.length === 0}
+              onClick={() => onAddBundle(selectedCompanions)}
+              className="w-full inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-zinc-950 px-5 text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-zinc-800 active:scale-[0.99] transition-all disabled:opacity-40 disabled:cursor-not-allowed dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
             >
               <ShoppingBag className="h-4 w-4" />
-              Add {selectedAll.length}{" "}
-              {selectedAll.length === 1 ? "Item" : "Items"} to Bag
+              Add {selectedCompanions.length}{" "}
+              {selectedCompanions.length === 1 ? "Item" : "Items"} to Bag
             </button>
           </div>
         </div>

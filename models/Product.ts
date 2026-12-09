@@ -111,6 +111,7 @@ const ProductSchema = new Schema<IProduct>(
       rows: [[{ type: String }]],
     },
     bulletPoints: [{ type: String }],
+    frequentlyBoughtTogether: [{ type: Schema.Types.ObjectId, ref: "Product" }],
     ratingAvg: { type: Number, default: 5.0, min: 0, max: 5 },
     ratingCount: { type: Number, default: 0, min: 0 },
     bulkPricing: [BulkTierSchema],
@@ -139,6 +140,10 @@ ProductSchema.index({ category: 1, isBulkAvailable: 1, createdAt: -1 });
 ProductSchema.index({ isFeatured: 1, createdAt: -1 });
 ProductSchema.index({ isNewArrival: 1, createdAt: -1 });
 ProductSchema.index({ "variants.sku": 1 });
+
+if (process.env.NODE_ENV !== "production" && mongoose.models.Product) {
+  delete mongoose.models.Product;
+}
 
 const Product: Model<IProduct> =
   mongoose.models.Product || mongoose.model<IProduct>("Product", ProductSchema);

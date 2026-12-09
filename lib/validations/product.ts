@@ -79,6 +79,7 @@ export const CreateProductInputSchema = z.object({
     })
     .optional(),
   bulletPoints: z.array(z.string()).optional(),
+  frequentlyBoughtTogether: z.array(z.string()).optional().default([]),
   isBulkAvailable: z.boolean().default(false),
   moq: z.number().min(1).default(1),
   sizeSetPacks: z.string().optional().default(""),

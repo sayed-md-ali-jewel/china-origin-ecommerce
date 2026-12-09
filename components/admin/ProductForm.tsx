@@ -8,6 +8,7 @@ import { Step2DescriptionFit } from "./product-step2/Step2DescriptionFit";
 import Step3ColorsSizes from "./product-step3/Step3ColorsSizes";
 import { Step4VariantsMedia } from "./product-step4/Step4VariantsMedia";
 import { Step5B2BPreview } from "./product-step5/Step5B2BPreview";
+import { Step6FrequentlyBought } from "./product-step6/Step6FrequentlyBought";
 import { PublishConfirmSheet } from "./product-step5/PublishConfirmSheet";
 import {
   IProduct,
@@ -28,6 +29,7 @@ import {
   ArrowUp,
   ArrowDown,
   Video,
+  ShoppingBag,
   Image as ImageIcon,
   Check,
   Star,
@@ -239,6 +241,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
     { id: 3, title: "Colors & Sizes", subtitle: "Swatches & size options", icon: Palette },
     { id: 4, title: "Variants & Media", subtitle: "SKU stock matrix & gallery", icon: Layers },
     { id: 5, title: "B2B & Preview", subtitle: "Wholesale tiers & preview", icon: Percent },
+    { id: 6, title: "Bought Together", subtitle: "Curate companion styles", icon: ShoppingBag },
   ];
 
   const handleNextStep = () => {
@@ -792,6 +795,14 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
     return [];
   });
 
+  const [frequentlyBoughtTogether, setFrequentlyBoughtTogether] = useState<string[]>(() => {
+    const raw = (initialProduct as any)?.frequentlyBoughtTogether;
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .map((item: any) => (typeof item === "string" ? item : item?._id || String(item || "")))
+      .filter(Boolean);
+  });
+
   // Media Gallery State
   const [mediaList, setMediaList] = useState<IProductMedia[]>(() => {
     if (initialProduct?.media && initialProduct.media.length > 0) {
@@ -1229,6 +1240,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
         moq: Number(formData.moq) || 1,
         sizeSetPacks: formData.sizeSetPacks,
         bulkTiers: formData.isBulkAvailable ? bulkTiers : [],
+        frequentlyBoughtTogether,
       };
 
       const url = isEdit && initialProduct?._id
@@ -1312,6 +1324,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
     3: isStep3Complete,
     4: isStep4Complete,
     5: isStep5Complete,
+    6: true,
   };
   const completedStepsCount = Object.values(stepCompletion).filter(Boolean).length;
 
@@ -1741,31 +1754,44 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
                   markDirty={() => setIsDirty(true)}
                   sessionChanges={changes}
                 />
-
-                <PublishConfirmSheet
-                  open={isPublishSheetOpen}
-                  isEdit={isEdit}
-                  isSubmitting={isSubmitting}
-                  isSuccess={isPublishSuccess}
-                  productTitle={formData.title}
-                  productSlug={savedSlug}
-                  isActive={formData.isActive}
-                  onToggleActive={(next) => {
-                    setFormData((prev) => ({ ...prev, isActive: next }));
-                    setIsDirty(true);
-                  }}
-                  changes={changes}
-                  onClose={() => {
-                    setIsPublishSheetOpen(false);
-                    setIsPublishSuccess(false);
-                  }}
-                  onConfirmPublish={() =>
-                    handleSubmit({ preventDefault: () => {} } as React.FormEvent)
-                  }
-                />
               </>
             );
           })()}
+
+          {currentStep === 6 && (
+            <Step6FrequentlyBought
+              currentProductId={initialProduct?._id}
+              selectedIds={frequentlyBoughtTogether}
+              onChange={(ids) => {
+                setFrequentlyBoughtTogether(ids);
+                setIsDirty(true);
+              }}
+            />
+          )}
+
+          <PublishConfirmSheet
+            open={isPublishSheetOpen}
+            isEdit={isEdit}
+            isSubmitting={isSubmitting}
+            isSuccess={isPublishSuccess}
+            productTitle={formData.title}
+            productSlug={savedSlug}
+            isActive={formData.isActive}
+            onToggleActive={(next) => {
+              setFormData((prev) => ({ ...prev, isActive: next }));
+              setIsDirty(true);
+            }}
+            changes={[
+              `${isEdit ? "Updated" : "New"} style "${formData.title || "Untitled"}" with ${colors.length} colors, ${sizes.length} sizes`,
+            ]}
+            onClose={() => {
+              setIsPublishSheetOpen(false);
+              setIsPublishSuccess(false);
+            }}
+            onConfirmPublish={() =>
+              handleSubmit({ preventDefault: () => {} } as React.FormEvent)
+            }
+          />
           </form>
         </div>
       </div>

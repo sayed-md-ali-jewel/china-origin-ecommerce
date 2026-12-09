@@ -52,6 +52,7 @@ import { useSession } from "next-auth/react";
 interface ProductDetailsClientProps {
   product: IProduct;
   relatedProducts: IProduct[];
+  fbtProducts?: IProduct[];
   initialReviews: IReview[];
 }
 
@@ -91,6 +92,7 @@ function getHex(name: string): string {
 export default function ProductDetailsClient({
   product,
   relatedProducts,
+  fbtProducts = [],
   initialReviews,
 }: ProductDetailsClientProps) {
   const router = useRouter();
@@ -841,7 +843,7 @@ export default function ProductDetailsClient({
         currentProduct={product}
         currentPrice={activePrice}
         currentImage={galleryMedia[0]?.url || "/placeholder.jpg"}
-        companions={relatedProducts}
+        companions={fbtProducts.length > 0 ? fbtProducts : relatedProducts}
         onAddBundle={(bundleItems) => {
           bundleItems.forEach((item) => {
             const p =

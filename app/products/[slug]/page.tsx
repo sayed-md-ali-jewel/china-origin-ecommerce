@@ -41,7 +41,11 @@ export default async function ProductDetailPage({ params }: Props) {
   }
 
   const sizeGuideKey = (product as any).sizeGuide;
-  const [related, reviews, savedGuide] = await Promise.all([
+  const rawFbtIds: string[] = Array.isArray((product as any).frequentlyBoughtTogether)
+    ? (product as any).frequentlyBoughtTogether.map((id: any) => String(id))
+    : [];
+
+  const [related, reviews, savedGuide, fbtRaw] = await Promise.all([
     Product.find({
       category: product.category,
       _id: { $ne: product._id },
@@ -55,7 +59,16 @@ export default async function ProductDetailPage({ params }: Props) {
     sizeGuideKey && sizeGuideKey !== "custom" && sizeGuideKey !== "none"
       ? SizeGuide.findOne({ slug: sizeGuideKey }).lean()
       : Promise.resolve(null),
+    rawFbtIds.length > 0
+      ? Product.find({
+          _id: { $in: rawFbtIds, $ne: product._id },
+          isActive: { $ne: false },
+        }).lean()
+      : Promise.resolve([]),
   ]);
+
+  const fbtMap = new Map(fbtRaw.map((p: any) => [String(p._id), p]));
+  const orderedFbt = rawFbtIds.map((id) => fbtMap.get(id)).filter(Boolean);
 
   const serializedProduct = JSON.parse(JSON.stringify(product));
   if (savedGuide) {
@@ -99,6 +112,7 @@ export default async function ProductDetailPage({ params }: Props) {
       <ProductDetailsClient
         product={serializedProduct}
         relatedProducts={JSON.parse(JSON.stringify(related))}
+        fbtProducts={JSON.parse(JSON.stringify(orderedFbt))}
         initialReviews={JSON.parse(JSON.stringify(reviews))}
       />
     </>
