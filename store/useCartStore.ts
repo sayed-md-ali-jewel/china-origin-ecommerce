@@ -6,6 +6,7 @@ interface CartState {
   items: ICartItem[];
   couponCode: string;
   discountAmount: number;
+  fbtSourceProductId: string;
   isCartDrawerOpen: boolean;
   
   // Actions
@@ -16,6 +17,7 @@ interface CartState {
   clearCart: () => void;
   setCoupon: (code: string, discount: number) => void;
   removeCoupon: () => void;
+  setFbtSourceProductId: (id: string) => void;
   toggleCartDrawer: (open?: boolean) => void;
   
   // Computed getters
@@ -40,6 +42,7 @@ export const useCartStore = create<CartState>()(
       items: [],
       couponCode: "",
       discountAmount: 0,
+      fbtSourceProductId: "",
       isCartDrawerOpen: false,
 
       addItem: (newItem) => {
@@ -147,7 +150,7 @@ export const useCartStore = create<CartState>()(
       },
 
       clearCart: () => {
-        set({ items: [], couponCode: "", discountAmount: 0 });
+        set({ items: [], couponCode: "", discountAmount: 0, fbtSourceProductId: "" });
       },
 
       setCoupon: (code, discount) => {
@@ -156,6 +159,10 @@ export const useCartStore = create<CartState>()(
 
       removeCoupon: () => {
         set({ couponCode: "", discountAmount: 0 });
+      },
+
+      setFbtSourceProductId: (id) => {
+        set({ fbtSourceProductId: id });
       },
 
       toggleCartDrawer: (open) => {

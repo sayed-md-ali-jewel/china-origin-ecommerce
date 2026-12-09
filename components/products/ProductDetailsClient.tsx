@@ -97,7 +97,7 @@ export default function ProductDetailsClient({
 }: ProductDetailsClientProps) {
   const router = useRouter();
   const { data: session } = useSession();
-  const { addItem } = useCartStore();
+  const { addItem, setFbtSourceProductId } = useCartStore();
 
   const normalizedColors: IProductColor[] = useMemo(() => {
     if (!product.colors || product.colors.length === 0) {
@@ -844,14 +844,22 @@ export default function ProductDetailsClient({
         currentPrice={activePrice}
         currentImage={galleryMedia[0]?.url || "/placeholder.jpg"}
         companions={fbtProducts.length > 0 ? fbtProducts : relatedProducts}
-        onAddBundle={(bundleItems) => {
+        bundleDiscountPercent={product.fbtDiscountPercent || 0}
+        onAddBundle={(bundleItems, appliedDiscountPercent) => {
+          if (appliedDiscountPercent > 0) {
+            setFbtSourceProductId(product._id);
+          }
           bundleItems.forEach((item) => {
-            const p =
+            const rawPrice =
               item._id === product._id
                 ? activePrice
                 : item.salePrice && item.salePrice > 0
                 ? item.salePrice
                 : item.basePrice || item.price || 0;
+            const p =
+              appliedDiscountPercent > 0
+                ? Math.round(rawPrice * (1 - appliedDiscountPercent / 100) * 100) / 100
+                : rawPrice;
             const col =
               item._id === product._id
                 ? selectedColor?.name || "Standard"

@@ -120,6 +120,7 @@ export interface IProduct {
   };
   bulletPoints?: string[];
   frequentlyBoughtTogether?: string[];
+  fbtDiscountPercent?: number;
   ratingAvg: number;
   ratingCount: number;
   bulkPricing: IBulkTier[];

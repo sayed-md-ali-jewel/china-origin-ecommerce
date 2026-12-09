@@ -17,12 +17,16 @@ interface Step6FrequentlyBoughtProps {
   currentProductId?: string;
   selectedIds: string[];
   onChange: (ids: string[]) => void;
+  discountPercent: number;
+  onChangeDiscount: (pct: number) => void;
 }
 
 export function Step6FrequentlyBought({
   currentProductId,
   selectedIds,
   onChange,
+  discountPercent,
+  onChangeDiscount,
 }: Step6FrequentlyBoughtProps) {
   const [query, setQuery] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
@@ -89,29 +93,68 @@ export function Step6FrequentlyBought({
     p.salePrice && p.salePrice > 0 ? p.salePrice : p.basePrice || p.price || 0;
 
   return (
-    <div className="space-y-6">
-      {/* Mode Info Banner */}
-      <div className="rounded-[10px] border border-amber-200/80 bg-amber-50/60 px-4 py-3 flex flex-wrap items-center justify-between gap-3 dark:border-amber-900/50 dark:bg-amber-950/20">
-        <div className="flex items-start gap-2.5 text-xs text-amber-900 dark:text-amber-200">
-          <Sparkles className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+    <div className="space-y-5">
+      {/* Modern Header & Bundle Discount Card */}
+      <div className="rounded-[10px] border border-[#E8EAEF] bg-white px-5 py-4 flex flex-wrap items-center justify-between gap-4 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="flex items-start gap-3 text-xs">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600 border border-amber-200/70 shrink-0 dark:bg-amber-950/40 dark:border-amber-900/50 dark:text-amber-400">
+            <Sparkles className="h-4 w-4" />
+          </div>
           <div>
-            <p className="font-bold">Frequently Bought Together (Complete the Look)</p>
-            <p className="text-[11px] opacity-85 mt-0.5">
+            <p className="text-sm font-bold text-slate-900 dark:text-white">
+              Frequently Bought Together (Complete the Look)
+            </p>
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
               {selectedIds.length > 0
                 ? `Showing your ${selectedIds.length} manually curated companion product(s) on the product page.`
                 : "No products selected — storefront will automatically show related products from the same category."}
             </p>
           </div>
         </div>
-        {selectedIds.length > 0 && (
-          <button
-            type="button"
-            onClick={() => onChange([])}
-            className="rounded-[5px] border border-amber-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-amber-800 hover:bg-amber-100/60 dark:border-amber-800 dark:bg-zinc-900 dark:text-amber-300 transition-colors"
-          >
-            Clear All (Use Auto)
-          </button>
-        )}
+
+        <div className="flex flex-wrap items-center gap-2.5 pt-2 sm:pt-1">
+          <div className="relative w-44 rounded-[5px] border border-slate-200 bg-white dark:border-zinc-700 dark:bg-zinc-950 focus-within:border-indigo-600 transition-colors">
+            <label
+              htmlFor="fbt-discount-pct"
+              className="absolute -top-2 left-2.5 bg-white dark:bg-zinc-900 px-1 !text-[10.5px] font-semibold !text-slate-500 dark:!text-zinc-400"
+            >
+              Bundle Discount (%)
+            </label>
+            <input
+              id="fbt-discount-pct"
+              type="number"
+              min={0}
+              max={50}
+              step={1}
+              value={discountPercent === 0 ? "" : discountPercent}
+              placeholder="0"
+              onChange={(e) => {
+                const raw = e.target.value;
+                if (raw === "") {
+                  onChangeDiscount(0);
+                  return;
+                }
+                onChangeDiscount(
+                  Math.min(50, Math.max(0, Number(raw) || 0))
+                );
+              }}
+              className="h-10 w-full !bg-transparent !border-0 !ring-0 pl-3 pr-7 text-xs font-bold tabular-nums text-slate-900 dark:text-white focus:!outline-none"
+            />
+            <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
+              %
+            </span>
+          </div>
+
+          {selectedIds.length > 0 && (
+            <button
+              type="button"
+              onClick={() => onChange([])}
+              className="h-10 rounded-[5px] border border-slate-200 bg-slate-50 px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 transition-colors"
+            >
+              Clear All (Use Auto)
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Selected Companions */}

@@ -17,7 +17,8 @@ interface FrequentlyBoughtTogetherProps {
   currentPrice: number;
   currentImage: string;
   companions: IProduct[];
-  onAddBundle: (products: IProduct[]) => void;
+  bundleDiscountPercent?: number;
+  onAddBundle: (products: IProduct[], appliedDiscountPercent: number) => void;
 }
 
 export function FrequentlyBoughtTogether({
@@ -25,6 +26,7 @@ export function FrequentlyBoughtTogether({
   currentPrice,
   currentImage,
   companions,
+  bundleDiscountPercent = 0,
   onAddBundle,
 }: FrequentlyBoughtTogetherProps) {
   const bundleItems = companions
@@ -49,10 +51,17 @@ export function FrequentlyBoughtTogether({
     p.salePrice && p.salePrice > 0 ? p.salePrice : p.basePrice || p.price || 0;
 
   const selectedCompanions = bundleItems.filter((p) => selectedIds.has(p._id));
-  const combinedTotal = selectedCompanions.reduce(
+  const rawTotal = selectedCompanions.reduce(
     (sum, p) => sum + getProductPrice(p),
     0
   );
+  const isDiscountActive =
+    bundleDiscountPercent > 0 && selectedCompanions.length >= 2;
+  const appliedDiscountPercent = isDiscountActive ? bundleDiscountPercent : 0;
+  const bundleSavings = isDiscountActive
+    ? Math.round(rawTotal * (bundleDiscountPercent / 100))
+    : 0;
+  const combinedTotal = Math.max(0, rawTotal - bundleSavings);
 
   const allCards = bundleItems.map((item) => ({
     product: item,
@@ -200,13 +209,39 @@ export function FrequentlyBoughtTogether({
           </div>
 
           <div className="space-y-3 pt-3 border-t border-zinc-200 dark:border-zinc-800">
+            {bundleDiscountPercent > 0 && (
+              <div className="flex items-center justify-between text-xs">
+                {isDiscountActive ? (
+                  <>
+                    <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
+                      Bundle Discount ({bundleDiscountPercent}% OFF)
+                    </span>
+                    <span className="font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
+                      -{formatBDT(bundleSavings)}
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-[11px] text-amber-700 dark:text-amber-400 font-medium">
+                    Select 2+ items to unlock {bundleDiscountPercent}% bundle discount
+                  </span>
+                )}
+              </div>
+            )}
+
             <div className="flex items-baseline justify-between">
               <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
                 Combined Total
               </span>
-              <span className="text-2xl font-bold tabular-nums text-zinc-950 dark:text-white">
-                {formatBDT(combinedTotal)}
-              </span>
+              <div className="flex items-baseline gap-2">
+                {isDiscountActive && (
+                  <span className="text-xs text-zinc-400 line-through tabular-nums">
+                    {formatBDT(rawTotal)}
+                  </span>
+                )}
+                <span className="text-2xl font-bold tabular-nums text-zinc-950 dark:text-white">
+                  {formatBDT(combinedTotal)}
+                </span>
+              </div>
             </div>
 
             <div className="flex items-center gap-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
@@ -225,7 +260,7 @@ export function FrequentlyBoughtTogether({
             <button
               type="button"
               disabled={selectedCompanions.length === 0}
-              onClick={() => onAddBundle(selectedCompanions)}
+              onClick={() => onAddBundle(selectedCompanions, appliedDiscountPercent)}
               className="w-full inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-zinc-950 px-5 text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-zinc-800 active:scale-[0.99] transition-all disabled:opacity-40 disabled:cursor-not-allowed dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
             >
               <ShoppingBag className="h-4 w-4" />

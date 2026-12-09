@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 
 interface StockInputProps {
@@ -31,6 +31,31 @@ export function StockInput({
   ariaLabel = "Stock quantity",
 }: StockInputProps) {
   const status = getStockStatus(value, lowStockThreshold);
+  const [draft, setDraft] = useState<string>(String(value));
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    if (!focused) {
+      setDraft(String(value));
+    }
+  }, [value, focused]);
+
+  const handleDraftChange = (raw: string) => {
+    setDraft(raw);
+    if (raw === "") return;
+    const parsed = parseInt(raw, 10);
+    if (!Number.isNaN(parsed)) {
+      onChange(Math.max(0, parsed));
+    }
+  };
+
+  const handleDraftBlur = () => {
+    setFocused(false);
+    const parsed = parseInt(draft, 10);
+    const finalVal = Number.isNaN(parsed) ? 0 : Math.max(0, parsed);
+    setDraft(String(finalVal));
+    onChange(finalVal);
+  };
 
   const stateClasses =
     status === "out"
@@ -52,12 +77,12 @@ export function StockInput({
         id={inputId}
         type="number"
         min={0}
-        value={value}
+        value={draft}
+        placeholder="0"
         aria-label={ariaLabel}
-        onChange={(e) => {
-          const parsed = parseInt(e.target.value, 10);
-          onChange(Number.isNaN(parsed) ? 0 : Math.max(0, parsed));
-        }}
+        onFocus={() => setFocused(true)}
+        onBlur={handleDraftBlur}
+        onChange={(e) => handleDraftChange(e.target.value)}
         onKeyDown={onKeyDown}
         className={`w-[56px] h-[30px] rounded-[8px] border text-center text-xs font-semibold tabular-nums transition-colors focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${stateClasses}`}
       />
@@ -86,12 +111,12 @@ export function StockInput({
           id={inputId}
           type="number"
           min={0}
-          value={value}
+          value={draft}
+          placeholder="0"
           aria-label={ariaLabel}
-          onChange={(e) => {
-            const parsed = parseInt(e.target.value, 10);
-            onChange(Number.isNaN(parsed) ? 0 : Math.max(0, parsed));
-          }}
+          onFocus={() => setFocused(true)}
+          onBlur={handleDraftBlur}
+          onChange={(e) => handleDraftChange(e.target.value)}
           onKeyDown={onKeyDown}
           className={`bg-transparent text-center font-semibold tabular-nums focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${
             compact ? "w-11 text-xs" : "w-14 text-sm"

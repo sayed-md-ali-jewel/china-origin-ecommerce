@@ -58,6 +58,7 @@ export default function CheckoutPage() {
     getSubtotal,
     discountAmount,
     couponCode,
+    fbtSourceProductId,
     updateQuantity,
     removeItem,
     setCoupon,
@@ -319,6 +320,7 @@ export default function CheckoutPage() {
         })),
         paymentMethod,
         couponCode,
+        fbtSourceProductId,
         notes: notesCombined,
         payAdvanceOnly: orderType === "bulk" && payAdvanceOnly,
       };

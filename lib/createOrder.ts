@@ -27,6 +27,7 @@ export interface CreateOrderInput {
   orderType?: "retail" | "bulk";
   deliveryMethod?: "standard" | "express";
   couponCode?: string;
+  fbtSourceProductId?: string;
   quoteId?: string;
   notes?: string;
   payAdvanceOnly?: boolean;
@@ -62,6 +63,7 @@ export async function processValidatedOrder(
     orderType = "retail",
     deliveryMethod = "standard",
     couponCode,
+    fbtSourceProductId,
     quoteId,
     notes,
     payAdvanceOnly = false,
@@ -94,6 +96,36 @@ export async function processValidatedOrder(
     }
   } else if (!finalCustomerEmail) {
     throw new Error("Customer email is required for placing orders");
+  }
+
+  // Server-side verification of Frequently Bought Together bundle discount
+  let verifiedFbtCompanionIds = new Set<string>();
+  let verifiedFbtDiscountPct = 0;
+  if (fbtSourceProductId) {
+    const fbtSource: any = await Product.findById(fbtSourceProductId)
+      .select("frequentlyBoughtTogether fbtDiscountPercent")
+      .lean();
+    if (
+      fbtSource &&
+      Number(fbtSource.fbtDiscountPercent || 0) > 0 &&
+      Array.isArray(fbtSource.frequentlyBoughtTogether)
+    ) {
+      const allowedSet = new Set<string>(
+        fbtSource.frequentlyBoughtTogether.map((id: any) => String(id))
+      );
+      const matchedCount = new Set(
+        items
+          .map((it) => String(it.product || it.productId || ""))
+          .filter((id) => allowedSet.has(id))
+      ).size;
+      if (matchedCount >= 2) {
+        verifiedFbtCompanionIds = allowedSet;
+        verifiedFbtDiscountPct = Math.min(
+          50,
+          Math.max(0, Number(fbtSource.fbtDiscountPercent))
+        );
+      }
+    }
   }
 
   let subtotal = 0;
@@ -274,6 +306,14 @@ export async function processValidatedOrder(
             quantity,
           });
         }
+      }
+
+      if (
+        verifiedFbtDiscountPct > 0 &&
+        verifiedFbtCompanionIds.has(product._id.toString())
+      ) {
+        unitPrice =
+          Math.round(unitPrice * (1 - verifiedFbtDiscountPct / 100) * 100) / 100;
       }
 
       const itemTotal = Math.round(unitPrice * quantity * 100) / 100;

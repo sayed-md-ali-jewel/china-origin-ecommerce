@@ -231,13 +231,13 @@ export default function ProductFilters({
             : "border-zinc-200/80 bg-zinc-50/70 dark:border-zinc-800 dark:bg-zinc-950/50"
         }`}
       >
-        <div className="grid grid-cols-2 rounded-lg bg-zinc-200/60 p-0.5 dark:bg-zinc-900">
+        <div className="grid grid-cols-2 rounded-[8px] bg-zinc-200/70 p-0.5 dark:bg-zinc-900">
           <button
             type="button"
             onClick={() =>
               updateParams({ isBulkAvailable: null, maxMoq: null })
             }
-            className={`h-8 rounded-[7px] text-xs font-semibold transition-all ${
+            className={`h-8 !rounded-[6px] text-xs font-semibold transition-all ${
               !currentBulk
                 ? "bg-white text-zinc-950 shadow-xs dark:bg-zinc-800 dark:text-white"
                 : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400"
@@ -248,7 +248,7 @@ export default function ProductFilters({
           <button
             type="button"
             onClick={() => updateParams({ isBulkAvailable: "true" })}
-            className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-[7px] text-xs font-semibold transition-all ${
+            className={`inline-flex h-8 items-center justify-center gap-1.5 !rounded-[6px] text-xs font-semibold transition-all ${
               currentBulk
                 ? "bg-amber-600 text-white shadow-xs"
                 : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400"
@@ -311,18 +311,24 @@ export default function ProductFilters({
                   type="button"
                   disabled={disabled}
                   onClick={() => updateParams({ category: dept.slug || null })}
-                  className={`h-9 rounded-lg border px-2.5 text-xs font-semibold transition-all flex items-center justify-between ${
+                  className={`h-9 !rounded-[6px] border px-2.5 text-xs font-semibold transition-all flex items-center justify-between ${
                     active
-                      ? "border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950"
+                      ? "border-zinc-950 bg-zinc-950 text-white shadow-xs dark:border-white dark:bg-white dark:text-zinc-950"
                       : disabled
                       ? "border-zinc-100 text-zinc-300 cursor-not-allowed dark:border-zinc-800 dark:text-zinc-700"
-                      : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                      : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400 hover:bg-zinc-50/80 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
                   }`}
                 >
                   <span>{dept.label}</span>
                   {products.length > 0 && (
-                    <span className="text-[10px] opacity-65 tabular-nums">
-                      ({dept.count})
+                    <span
+                      className={`rounded px-1.5 py-0.5 text-[10px] font-medium tabular-nums ${
+                        active
+                          ? "bg-white/15 text-white dark:bg-zinc-900/15 dark:text-zinc-950"
+                          : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
+                      }`}
+                    >
+                      {dept.count}
                     </span>
                   )}
                 </button>
@@ -366,7 +372,7 @@ export default function ProductFilters({
                     onClick={() =>
                       toggleMultiParam("subCategory", currentSubs, cat)
                     }
-                    className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 -mx-2 text-left text-xs transition-colors ${
+                    className={`flex w-full cursor-pointer items-center justify-between gap-2 !rounded-[6px] px-2 py-1.5 -mx-2 text-left text-xs transition-colors ${
                       checked
                         ? "bg-zinc-100/90 text-zinc-950 font-semibold dark:bg-zinc-800/80 dark:text-white"
                         : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800/40 dark:hover:text-white"
@@ -437,7 +443,7 @@ export default function ProductFilters({
                   disabled={unavailable}
                   onClick={() => toggleMultiParam("size", currentSizes, sz)}
                   aria-pressed={active}
-                  className={`h-9 rounded-lg border text-xs font-semibold transition-all ${
+                  className={`h-9 !rounded-[6px] border text-xs font-semibold transition-all ${
                     active
                       ? "border-zinc-950 bg-zinc-950 text-white shadow-xs dark:border-white dark:bg-white dark:text-zinc-950"
                       : unavailable
@@ -576,7 +582,7 @@ export default function ProductFilters({
                     setMinPriceDraft(preset.min);
                     setMaxPriceDraft(preset.max);
                   }}
-                  className={`rounded-lg border px-2 py-1.5 text-[11px] font-medium transition-colors text-center ${
+                  className={`!rounded-[6px] border px-2 py-1.5 text-[11px] font-medium transition-colors text-center ${
                     active
                       ? "border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950"
                       : "border-zinc-200 bg-zinc-50/70 text-zinc-600 hover:border-zinc-400 hover:bg-white dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
@@ -607,7 +613,7 @@ export default function ProductFilters({
               onClick={() =>
                 updateParams({ [item.key]: !item.checked ? "true" : null })
               }
-              className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 -mx-2 text-left transition-colors ${
+              className={`flex w-full cursor-pointer items-center gap-2.5 !rounded-[6px] px-2 py-1.5 -mx-2 text-left transition-colors ${
                 item.checked
                   ? "bg-zinc-100/90 text-zinc-950 font-semibold dark:bg-zinc-800/80 dark:text-white"
                   : "text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 dark:text-zinc-300 dark:hover:bg-zinc-800/40 dark:hover:text-white"

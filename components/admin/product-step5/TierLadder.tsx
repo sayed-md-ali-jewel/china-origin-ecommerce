@@ -202,12 +202,15 @@ export function TierLadder({
                           <input
                             type="number"
                             min={1}
-                            value={row.minQty}
+                            value={row.minQty === 0 ? "" : row.minQty}
+                            placeholder="0"
                             onChange={(e) =>
                               onUpdateTier(
                                 row.originalIndex,
                                 "minQty",
-                                Math.max(0, parseInt(e.target.value, 10) || 0)
+                                e.target.value === ""
+                                  ? 0
+                                  : Math.max(0, parseInt(e.target.value, 10) || 0)
                               )
                             }
                             aria-label={`Tier ${row.tierNumber} minimum quantity`}
@@ -231,12 +234,15 @@ export function TierLadder({
                             min={0}
                             max={100}
                             step="0.5"
-                            value={row.discountPercent}
+                            value={row.discountPercent === 0 ? "" : row.discountPercent}
+                            placeholder="0"
                             onChange={(e) =>
                               onUpdateTier(
                                 row.originalIndex,
                                 "discountPercent",
-                                Math.max(0, parseFloat(e.target.value) || 0)
+                                e.target.value === ""
+                                  ? 0
+                                  : Math.max(0, parseFloat(e.target.value) || 0)
                               )
                             }
                             aria-label={`Tier ${row.tierNumber} discount percentage`}

@@ -627,7 +627,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
       : (initialProduct?.tags || "tshirt, softgoods, cotton, essentials"),
     isFeatured: initialProduct?.isFeatured || false,
     isNewArrival: initialProduct?.isNewArrival ?? true,
-    isBulkAvailable: initialProduct?.isBulkAvailable ?? true,
+    isBulkAvailable: initialProduct?.isBulkAvailable ?? false,
     moq: initialProduct?.moq || 20,
     sizeSetPacks: initialProduct?.sizeSetPacks || "6 pcs: 1S-2M-2L-1XL pre-pack",
   });
@@ -802,6 +802,9 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
       .map((item: any) => (typeof item === "string" ? item : item?._id || String(item || "")))
       .filter(Boolean);
   });
+  const [fbtDiscountPercent, setFbtDiscountPercent] = useState<number>(() =>
+    Number((initialProduct as any)?.fbtDiscountPercent || 0)
+  );
 
   // Media Gallery State
   const [mediaList, setMediaList] = useState<IProductMedia[]>(() => {
@@ -1241,6 +1244,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
         sizeSetPacks: formData.sizeSetPacks,
         bulkTiers: formData.isBulkAvailable ? bulkTiers : [],
         frequentlyBoughtTogether,
+        fbtDiscountPercent,
       };
 
       const url = isEdit && initialProduct?._id
@@ -1764,6 +1768,11 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
               selectedIds={frequentlyBoughtTogether}
               onChange={(ids) => {
                 setFrequentlyBoughtTogether(ids);
+                setIsDirty(true);
+              }}
+              discountPercent={fbtDiscountPercent}
+              onChangeDiscount={(pct) => {
+                setFbtDiscountPercent(pct);
                 setIsDirty(true);
               }}
             />
