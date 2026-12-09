@@ -72,25 +72,31 @@ export default function CartPage() {
   if (items.length === 0) {
     return (
       <div className="sf-container py-20 text-center space-y-6">
-        <div className="w-20 h-20 bg-zinc-100 dark:bg-zinc-800 rounded-full flex items-center justify-center mx-auto text-zinc-400">
+        <div
+          style={{
+            backgroundColor: "color-mix(in srgb, var(--sf-accent) 10%, var(--sf-surface-bg))",
+            color: "var(--sf-accent)",
+          }}
+          className="w-20 h-20 rounded-full flex items-center justify-center mx-auto"
+        >
           <ShoppingBag className="w-10 h-10" />
         </div>
-        <h1 className="font-serif text-3xl font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
+        <h1 className="font-serif text-3xl font-bold uppercase tracking-wider text-[var(--sf-title)] dark:text-zinc-100">
           Your Shopping Bag is Empty
         </h1>
-        <p className="text-sm text-zinc-500 max-w-md mx-auto">
+        <p className="text-sm text-[var(--sf-subtitle)] max-w-md mx-auto">
           Explore our seasonal luxury collections or launch a commercial volume order in our Bulk Matrix sheet.
         </p>
         <div className="pt-4 flex flex-wrap justify-center gap-4">
           <Link
             href="/shop"
-            className="px-6 py-3 bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-bold uppercase tracking-widest rounded transition"
+            className="px-6 py-3 bg-[var(--sf-btn-bg)] hover:bg-[var(--sf-btn-hover)] dark:bg-white text-[var(--sf-btn-text)] dark:text-zinc-950 text-xs font-bold uppercase tracking-widest rounded transition"
           >
             Explore Retail Apparel
           </Link>
           <Link
             href="/bulk-order"
-            className="px-6 py-3 border border-amber-600 text-amber-700 dark:text-amber-400 text-xs font-bold uppercase tracking-widest rounded transition"
+            className="px-6 py-3 border border-[var(--sf-accent)] text-[var(--sf-accent)] hover:bg-[var(--sf-accent)] hover:text-white dark:text-amber-400 text-xs font-bold uppercase tracking-widest rounded transition"
           >
             Bulk Order Matrix
           </Link>
@@ -101,12 +107,12 @@ export default function CartPage() {
 
   return (
     <div className="sf-container py-10 space-y-8">
-      <div className="border-b border-zinc-200 dark:border-zinc-800 pb-4 flex justify-between items-end">
+      <div className="border-b border-[var(--sf-border)] dark:border-zinc-800 pb-4 flex justify-between items-end">
         <div>
-          <h1 className="font-serif text-3xl font-bold uppercase tracking-wider text-zinc-950 dark:text-white">
+          <h1 className="font-serif text-3xl font-bold uppercase tracking-wider text-[var(--sf-title)] dark:text-white">
             Shopping Bag & Review
           </h1>
-          <p className="text-xs text-zinc-500 mt-1">
+          <p className="text-xs text-[var(--sf-subtitle)] mt-1">
             Review your retail and volume-discounted items before checkout.
           </p>
         </div>
