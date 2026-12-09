@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import {
   ShoppingBag,
-  Check,
   Sparkles,
   ArrowUpRight,
   Truck,
@@ -32,31 +31,18 @@ export function FrequentlyBoughtTogether({
   const bundleItems = companions
     .filter((p) => p._id !== currentProduct._id)
     .slice(0, 3);
-  const [selectedIds, setSelectedIds] = useState<Set<string>>(
-    () => new Set(bundleItems.map((p) => p._id)),
-  );
 
   if (bundleItems.length === 0) return null;
-
-  const toggleId = (id: string) => {
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
 
   const getProductPrice = (p: IProduct) =>
     p.salePrice && p.salePrice > 0 ? p.salePrice : p.basePrice || p.price || 0;
 
-  const selectedCompanions = bundleItems.filter((p) => selectedIds.has(p._id));
-  const rawTotal = selectedCompanions.reduce(
+  const rawTotal = bundleItems.reduce(
     (sum, p) => sum + getProductPrice(p),
     0
   );
   const isDiscountActive =
-    bundleDiscountPercent > 0 && selectedCompanions.length >= 2;
+    bundleDiscountPercent > 0 && bundleItems.length >= 2;
   const appliedDiscountPercent = isDiscountActive ? bundleDiscountPercent : 0;
   const bundleSavings = isDiscountActive
     ? Math.round(rawTotal * (bundleDiscountPercent / 100))
@@ -68,7 +54,6 @@ export function FrequentlyBoughtTogether({
     isCurrent: false,
     image: item.images?.[0] || currentImage,
     price: getProductPrice(item),
-    checked: selectedIds.has(item._id),
   }));
 
   return (
@@ -93,17 +78,10 @@ export function FrequentlyBoughtTogether({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Left 8 Cols: 3-Column Card Grid */}
         <div className="lg:col-span-8 grid grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4">
-          {allCards.map(({ product, isCurrent, image, price, checked }) => (
+          {allCards.map(({ product, isCurrent, image, price }) => (
             <div
               key={product._id}
-              onClick={() => !isCurrent && toggleId(product._id)}
-              className={`group relative flex flex-col rounded-xl border overflow-hidden transition-all duration-200 ${
-                !isCurrent ? "cursor-pointer" : ""
-              } ${
-                checked
-                  ? "border-zinc-900 bg-white shadow-xs dark:border-zinc-200 dark:bg-zinc-950"
-                  : "border-zinc-200 bg-zinc-50/50 opacity-55 hover:opacity-85 dark:border-zinc-800 dark:bg-zinc-950/40"
-              }`}
+              className="group relative flex flex-col rounded-xl border border-zinc-200/90 bg-white shadow-xs overflow-hidden transition-all duration-200 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-950"
             >
               {/* 4:5 Thumbnail */}
               <div className="relative aspect-[4/4.6] w-full overflow-hidden bg-[#F5F5F4] dark:bg-zinc-900">
@@ -114,30 +92,13 @@ export function FrequentlyBoughtTogether({
                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
 
-                {/* Top-Left Pill / Checkbox */}
-                <div className="absolute top-2.5 left-2.5">
-                  {isCurrent ? (
+                {isCurrent && (
+                  <div className="absolute top-2.5 left-2.5">
                     <span className="inline-flex items-center rounded-full bg-zinc-950/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur dark:bg-amber-600">
                       This Item
                     </span>
-                  ) : (
-                    <button
-                      type="button"
-                      aria-label={`Include ${product.title} in bundle`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleId(product._id);
-                      }}
-                      className={`flex h-6 w-6 items-center justify-center rounded-full border shadow-sm transition-colors ${
-                        checked
-                          ? "border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950"
-                          : "border-zinc-300 bg-white/95 text-transparent"
-                      }`}
-                    >
-                      <Check className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
+                  </div>
+                )}
 
                 {!isCurrent && (
                   <Link
@@ -181,30 +142,24 @@ export function FrequentlyBoughtTogether({
                 Look Summary
               </span>
               <span className="rounded-full bg-zinc-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-                {selectedCompanions.length} item{selectedCompanions.length === 1 ? "" : "s"}
+                {bundleItems.length} item{bundleItems.length === 1 ? "" : "s"}
               </span>
             </div>
 
             <div className="divide-y divide-zinc-200/70 dark:divide-zinc-800 text-xs">
-              {selectedCompanions.length === 0 ? (
-                <p className="py-3 text-zinc-400">
-                  Select at least one companion product to add to your bag.
-                </p>
-              ) : (
-                selectedCompanions.map((item) => (
-                  <div
-                    key={item._id}
-                    className="flex items-center justify-between gap-2 py-2"
-                  >
-                    <span className="text-zinc-600 dark:text-zinc-300 truncate">
-                      {item.title}
-                    </span>
-                    <span className="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100 shrink-0">
-                      {formatBDT(getProductPrice(item))}
-                    </span>
-                  </div>
-                ))
-              )}
+              {bundleItems.map((item) => (
+                <div
+                  key={item._id}
+                  className="flex items-center justify-between gap-2 py-2"
+                >
+                  <span className="text-zinc-600 dark:text-zinc-300 truncate">
+                    {item.title}
+                  </span>
+                  <span className="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100 shrink-0">
+                    {formatBDT(getProductPrice(item))}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -259,13 +214,12 @@ export function FrequentlyBoughtTogether({
 
             <button
               type="button"
-              disabled={selectedCompanions.length === 0}
-              onClick={() => onAddBundle(selectedCompanions, appliedDiscountPercent)}
-              className="w-full inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-zinc-950 px-5 text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-zinc-800 active:scale-[0.99] transition-all disabled:opacity-40 disabled:cursor-not-allowed dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+              onClick={() => onAddBundle(bundleItems, appliedDiscountPercent)}
+              className="w-full inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-zinc-950 px-5 text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-zinc-800 active:scale-[0.99] transition-all dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
             >
               <ShoppingBag className="h-4 w-4" />
-              Add {selectedCompanions.length}{" "}
-              {selectedCompanions.length === 1 ? "Item" : "Items"} to Bag
+              Add {bundleItems.length}{" "}
+              {bundleItems.length === 1 ? "Item" : "Items"} to Bag
             </button>
           </div>
         </div>

@@ -360,5 +360,8 @@ export interface ICartItem {
   moq: number;
   bulkPricing: IBulkTier[];
   isBulkAvailable: boolean;
+  isFbtBundle?: boolean;
+  fbtBundleId?: string;
+  fbtDiscountPercent?: number;
 }
 

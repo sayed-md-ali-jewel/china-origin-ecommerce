@@ -1432,7 +1432,7 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
               </div>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-1.5">
               {STEPS.map((step) => {
                 const Icon = step.icon;
                 const isCurrent = currentStep === step.id;

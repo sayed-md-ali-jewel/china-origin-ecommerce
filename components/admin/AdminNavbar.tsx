@@ -120,8 +120,15 @@ export default function AdminNavbar() {
       </div>
 
       {/* Right Controls */}
-      <div className="flex items-center gap-2.5 shrink-0">
+      <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         {/* Quick Add Product Button */}
+        <Link
+          href="/admin/products/new"
+          aria-label="New Product"
+          className="sm:hidden inline-flex items-center justify-center h-8 w-8 rounded-[5px] bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
+        >
+          <Plus className="w-4 h-4" />
+        </Link>
         <Link
           href="/admin/products/new"
           className="hidden sm:inline-flex items-center justify-center gap-1.5 h-9 px-3.5 rounded-[5px] bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors shadow-none"
@@ -159,7 +166,7 @@ export default function AdminNavbar() {
           {notificationsOpen && (
             <div
               onMouseLeave={() => setNotificationsOpen(false)}
-              className="absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg py-3 z-50 shadow-none overflow-hidden"
+              className="absolute right-0 mt-2 w-[calc(100vw-2rem)] sm:w-96 max-w-sm bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg py-3 z-50 shadow-none overflow-hidden"
             >
               <div className="px-4 pb-2 border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center">
                 <span className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
@@ -239,7 +246,7 @@ export default function AdminNavbar() {
           {profileOpen && (
             <div
               onMouseLeave={() => setProfileOpen(false)}
-              className="absolute right-0 mt-2 w-60 bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg py-2 z-50 shadow-none"
+              className="absolute right-0 mt-2 w-60 max-w-[calc(100vw-1.5rem)] bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-lg py-2 z-50 shadow-none"
             >
               <div className="px-4 py-2.5 border-b border-[#E5E7EB] dark:border-zinc-800">
                 <p className="text-xs font-semibold text-[#0F172A] dark:text-zinc-100 truncate font-sans">

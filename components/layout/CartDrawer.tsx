@@ -1,8 +1,9 @@
 "use client";
 
 import { useCartStore } from "@/store/useCartStore";
+import { groupCartItems } from "@/lib/cartGrouping";
 import { formatCurrency } from "@/lib/utils";
-import { ShoppingBag, X, Plus, Minus, ArrowRight, Trash2 } from "lucide-react";
+import { ShoppingBag, X, Plus, Minus, ArrowRight, Trash2, Sparkles } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
@@ -14,6 +15,8 @@ export default function CartDrawer() {
     toggleCartDrawer,
     updateQuantity,
     removeItem,
+    updateComboQuantity,
+    removeCombo,
     getSubtotal,
     getItemCount,
   } = useCartStore();
@@ -34,7 +37,7 @@ export default function CartDrawer() {
             onClick={() => toggleCartDrawer(false)}
           />
 
-          <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
+          <div className="fixed inset-y-0 right-0 max-w-full flex pl-4 sm:pl-10">
             <motion.div
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
@@ -43,7 +46,7 @@ export default function CartDrawer() {
               className="w-screen max-w-md bg-white dark:bg-zinc-950 shadow-2xl flex flex-col"
             >
               {/* Header */}
-              <div className="px-6 py-5 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
+              <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <ShoppingBag className="w-5 h-5 text-zinc-900 dark:text-zinc-100" />
                   <h2 className="text-lg font-semibold tracking-wide uppercase">
@@ -60,7 +63,7 @@ export default function CartDrawer() {
               </div>
 
               {/* Items List */}
-              <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+              <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-4">
                 {items.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-4 text-zinc-500">
                     <div className="w-16 h-16 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-zinc-400">
@@ -83,9 +86,107 @@ export default function CartDrawer() {
                     </Link>
                   </div>
                 ) : (
-                  items.map((item) => (
+                  groupCartItems(items).map((entry) => {
+                    if (entry.type === "combo") {
+                      return (
+                        <div
+                          key={entry.key}
+                          className="rounded-xl border border-emerald-200/90 dark:border-emerald-900/70 bg-emerald-50/40 dark:bg-emerald-950/20 p-3.5 space-y-3"
+                        >
+                          <div className="flex items-center justify-between gap-2 pb-2 border-b border-emerald-200/60 dark:border-emerald-900/50">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                                <Sparkles className="w-3 h-3" />
+                                Combo ({entry.items.length} items)
+                              </span>
+                              {entry.discountPercent > 0 && (
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">
+                                  -{entry.discountPercent}%
+                                </span>
+                              )}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => removeCombo(entry.bundleId)}
+                              className="text-zinc-400 hover:text-red-500 transition p-0.5"
+                              title="Remove combo"
+                              aria-label="Remove combo"
+                            >
+                              <X className="w-4 h-4" />
+                            </button>
+                          </div>
+
+                          <div className="space-y-2.5">
+                            {entry.items.map((item) => (
+                              <div
+                                key={`${item.productId}-${item.size}-${item.color}`}
+                                className="flex items-center gap-3"
+                              >
+                                <div className="relative w-12 h-14 bg-zinc-100 dark:bg-zinc-900 rounded overflow-hidden flex-shrink-0">
+                                  <Image
+                                    src={item.image}
+                                    alt={item.title}
+                                    fill
+                                    className="object-cover"
+                                    sizes="48px"
+                                  />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <h4 className="text-xs font-medium line-clamp-1 text-zinc-900 dark:text-zinc-100">
+                                    {item.title}
+                                  </h4>
+                                  <p className="text-[11px] text-zinc-500">
+                                    {item.size} &bull; {item.color}
+                                  </p>
+                                </div>
+                                <span className="text-xs font-semibold tabular-nums text-zinc-800 dark:text-zinc-200 shrink-0">
+                                  {formatCurrency(item.activePrice)}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+
+                          <div className="flex items-center justify-between pt-2 border-t border-emerald-200/60 dark:border-emerald-900/50">
+                            <div className="flex items-center border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 rounded">
+                              <button
+                                type="button"
+                                onClick={() => updateComboQuantity(entry.bundleId, -1)}
+                                className="p-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300"
+                                aria-label="Decrease combo quantity"
+                              >
+                                <Minus className="w-3 h-3" />
+                              </button>
+                              <span className="w-8 text-center text-xs font-semibold tabular-nums">
+                                {entry.quantity}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => updateComboQuantity(entry.bundleId, 1)}
+                                className="p-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300"
+                                aria-label="Increase combo quantity"
+                              >
+                                <Plus className="w-3 h-3" />
+                              </button>
+                            </div>
+                            <div className="text-right">
+                              <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">
+                                {formatCurrency(entry.totalPrice)}
+                              </p>
+                              {entry.quantity > 1 && (
+                                <p className="text-[11px] text-zinc-400 tabular-nums">
+                                  {formatCurrency(entry.unitComboPrice)} / combo
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    const { item } = entry;
+                    return (
                     <div
-                      key={`${item.productId}-${item.size}-${item.color}`}
+                      key={entry.key}
                       className="flex gap-4 pb-4 border-b border-zinc-100 dark:border-zinc-800"
                     >
                       <div className="relative w-20 h-24 bg-zinc-100 dark:bg-zinc-900 rounded overflow-hidden flex-shrink-0">
@@ -167,7 +268,8 @@ export default function CartDrawer() {
                         </div>
                       </div>
                     </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
 

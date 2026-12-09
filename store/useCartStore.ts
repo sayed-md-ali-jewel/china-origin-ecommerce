@@ -14,6 +14,8 @@ interface CartState {
   buyNowItem: (item: Omit<ICartItem, "activePrice">) => void;
   removeItem: (productId: string, size: string, color: string) => void;
   updateQuantity: (productId: string, size: string, color: string, quantity: number) => void;
+  removeCombo: (bundleId: string) => void;
+  updateComboQuantity: (bundleId: string, delta: number) => void;
   clearCart: () => void;
   setCoupon: (code: string, discount: number) => void;
   removeCoupon: () => void;
@@ -51,7 +53,9 @@ export const useCartStore = create<CartState>()(
             (item) =>
               item.productId === newItem.productId &&
               item.size === newItem.size &&
-              item.color === newItem.color
+              item.color === newItem.color &&
+              (item.fbtBundleId || "") === (newItem.fbtBundleId || "") &&
+              Boolean(item.isFbtBundle) === Boolean(newItem.isFbtBundle)
           );
 
           let updatedItems = [...state.items];
@@ -67,6 +71,9 @@ export const useCartStore = create<CartState>()(
               ...currentItem,
               quantity: newQty,
               activePrice,
+              isFbtBundle: newItem.isFbtBundle || currentItem.isFbtBundle,
+              fbtBundleId: newItem.fbtBundleId ?? currentItem.fbtBundleId,
+              fbtDiscountPercent: newItem.fbtDiscountPercent ?? currentItem.fbtDiscountPercent,
             };
           } else {
             const activePrice = newItem.isBulkAvailable
@@ -89,7 +96,9 @@ export const useCartStore = create<CartState>()(
             (item) =>
               item.productId === newItem.productId &&
               item.size === newItem.size &&
-              item.color === newItem.color
+              item.color === newItem.color &&
+              (item.fbtBundleId || "") === (newItem.fbtBundleId || "") &&
+              Boolean(item.isFbtBundle) === Boolean(newItem.isFbtBundle)
           );
 
           const activePrice = newItem.isBulkAvailable
@@ -118,7 +127,12 @@ export const useCartStore = create<CartState>()(
         set((state) => ({
           items: state.items.filter(
             (item) =>
-              !(item.productId === productId && item.size === size && item.color === color)
+              !(
+                item.productId === productId &&
+                item.size === size &&
+                item.color === color &&
+                !item.isFbtBundle
+              )
           ),
         }));
       },
@@ -131,7 +145,12 @@ export const useCartStore = create<CartState>()(
 
         set((state) => {
           const updatedItems = state.items.map((item) => {
-            if (item.productId === productId && item.size === size && item.color === color) {
+            if (
+              item.productId === productId &&
+              item.size === size &&
+              item.color === color &&
+              !item.isFbtBundle
+            ) {
               const activePrice = item.isBulkAvailable
                 ? calculateTierPrice(item.basePrice, quantity, item.bulkPricing)
                 : item.basePrice;
@@ -145,6 +164,42 @@ export const useCartStore = create<CartState>()(
             return item;
           });
 
+          return { items: updatedItems };
+        });
+      },
+
+      removeCombo: (bundleId) => {
+        set((state) => ({
+          items: state.items.filter((item) => {
+            if (!item.isFbtBundle) return true;
+            const key = item.fbtBundleId || "__legacy_fbt__";
+            return key !== bundleId;
+          }),
+        }));
+      },
+
+      updateComboQuantity: (bundleId, delta) => {
+        set((state) => {
+          const updatedItems: ICartItem[] = [];
+          for (const item of state.items) {
+            const key = item.isFbtBundle ? item.fbtBundleId || "__legacy_fbt__" : null;
+            if (key === bundleId) {
+              const nextQty = item.quantity + delta;
+              if (nextQty <= 0) {
+                continue;
+              }
+              const activePrice = item.isBulkAvailable
+                ? calculateTierPrice(item.basePrice, nextQty, item.bulkPricing)
+                : item.basePrice;
+              updatedItems.push({
+                ...item,
+                quantity: nextQty,
+                activePrice,
+              });
+            } else {
+              updatedItems.push(item);
+            }
+          }
           return { items: updatedItems };
         });
       },

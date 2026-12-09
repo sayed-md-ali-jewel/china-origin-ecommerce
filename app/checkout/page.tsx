@@ -61,6 +61,8 @@ export default function CheckoutPage() {
     fbtSourceProductId,
     updateQuantity,
     removeItem,
+    updateComboQuantity,
+    removeCombo,
     setCoupon,
     removeCoupon,
     clearCart,
@@ -546,6 +548,8 @@ export default function CheckoutPage() {
               missingHint={Object.values(errors)[0]}
               onUpdateQuantity={updateQuantity}
               onRemoveItem={removeItem}
+              onUpdateComboQuantity={updateComboQuantity}
+              onRemoveCombo={removeCombo}
               onApplyCoupon={setCoupon}
               onRemoveCoupon={removeCoupon}
               onPlaceOrder={handleSubmitOrder}
@@ -825,6 +829,8 @@ export default function CheckoutPage() {
             missingHint={Object.values(errors)[0]}
             onUpdateQuantity={updateQuantity}
             onRemoveItem={removeItem}
+            onUpdateComboQuantity={updateComboQuantity}
+            onRemoveCombo={removeCombo}
             onApplyCoupon={setCoupon}
             onRemoveCoupon={removeCoupon}
             onPlaceOrder={handleSubmitOrder}

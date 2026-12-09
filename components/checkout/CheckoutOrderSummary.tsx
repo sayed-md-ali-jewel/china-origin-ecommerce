@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ICartItem } from "@/types";
+import { groupCartItems } from "@/lib/cartGrouping";
 import { formatBDT } from "@/components/products/pdp/formatBDT";
 import {
   Lock,
@@ -17,6 +18,7 @@ import {
   Banknote,
   MessageCircle,
   ChevronDown,
+  Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -36,6 +38,8 @@ interface CheckoutOrderSummaryProps {
   missingHint?: string;
   onUpdateQuantity: (productId: string, size: string, color: string, qty: number) => void;
   onRemoveItem: (productId: string, size: string, color: string) => void;
+  onUpdateComboQuantity?: (bundleId: string, delta: number) => void;
+  onRemoveCombo?: (bundleId: string) => void;
   onApplyCoupon: (code: string, discount: number) => void;
   onRemoveCoupon: () => void;
   onPlaceOrder: () => void;
@@ -57,6 +61,8 @@ export function CheckoutOrderSummary({
   missingHint,
   onUpdateQuantity,
   onRemoveItem,
+  onUpdateComboQuantity,
+  onRemoveCombo,
   onApplyCoupon,
   onRemoveCoupon,
   onPlaceOrder,
@@ -66,7 +72,8 @@ export function CheckoutOrderSummary({
   const [checkingPromo, setCheckingPromo] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const visibleItems = showAllItems ? items : items.slice(0, 4);
+  const groupedEntries = groupCartItems(items);
+  const visibleEntries = showAllItems ? groupedEntries : groupedEntries.slice(0, 4);
   const totalPcs = items.reduce((sum, it) => sum + it.quantity, 0);
   const dueNow = orderType === "bulk" && payAdvanceOnly ? advanceAmount : total;
 
@@ -99,9 +106,118 @@ export function CheckoutOrderSummary({
     <div className="space-y-5">
       {/* Items List */}
       <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
-        {visibleItems.map((item) => (
+        {visibleEntries.map((entry) => {
+          if (entry.type === "combo") {
+            return (
+              <div
+                key={entry.key}
+                className="py-3 first:pt-0"
+              >
+                <div className="rounded-xl border border-emerald-200/90 bg-emerald-50/40 p-3 space-y-2.5 dark:border-emerald-900/70 dark:bg-emerald-950/20">
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-emerald-200/60 dark:border-emerald-900/50">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                        <Sparkles className="h-3 w-3" />
+                        Combo ({entry.items.length} items)
+                      </span>
+                      {entry.discountPercent > 0 && (
+                        <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                          -{entry.discountPercent}%
+                        </span>
+                      )}
+                    </div>
+                    {onRemoveCombo && (
+                      <button
+                        type="button"
+                        onClick={() => onRemoveCombo(entry.bundleId)}
+                        aria-label="Remove combo"
+                        title="Remove combo"
+                        className="text-zinc-400 hover:text-rose-600 p-0.5"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="space-y-2">
+                    {entry.items.map((item) => (
+                      <div
+                        key={`${item.productId}-${item.size}-${item.color}`}
+                        className="flex items-center gap-2.5"
+                      >
+                        <img
+                          src={item.image || "/placeholder.jpg"}
+                          alt={item.title}
+                          className="h-11 w-10 shrink-0 rounded-md border border-zinc-200 object-cover bg-zinc-100 dark:border-zinc-800"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 line-clamp-1">
+                            {item.title}
+                          </p>
+                          <p className="text-[11px] text-zinc-500">
+                            {item.color} · Size {item.size}
+                          </p>
+                        </div>
+                        <span className="text-[11px] font-semibold tabular-nums text-zinc-700 dark:text-zinc-300 shrink-0">
+                          {formatBDT(item.activePrice)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-emerald-200/60 dark:border-emerald-900/50">
+                    {onUpdateComboQuantity ? (
+                      <div className="inline-flex h-7 items-center rounded-lg border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-950">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            entry.quantity > 1
+                              ? onUpdateComboQuantity(entry.bundleId, -1)
+                              : onRemoveCombo?.(entry.bundleId)
+                          }
+                          aria-label="Decrease combo quantity"
+                          className="px-2 text-zinc-500 hover:text-zinc-900"
+                        >
+                          <Minus className="h-3 w-3" />
+                        </button>
+                        <span className="w-6 text-center text-[11px] font-bold tabular-nums">
+                          {entry.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onUpdateComboQuantity(entry.bundleId, 1)}
+                          aria-label="Increase combo quantity"
+                          className="px-2 text-zinc-500 hover:text-zinc-900"
+                        >
+                          <Plus className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ) : (
+                      <span className="text-[11px] font-semibold text-zinc-500">
+                        Qty: {entry.quantity}
+                      </span>
+                    )}
+
+                    <div className="text-right tabular-nums shrink-0">
+                      <p className="text-xs font-bold text-zinc-950 dark:text-white">
+                        {formatBDT(entry.totalPrice)}
+                      </p>
+                      {entry.quantity > 1 && (
+                        <p className="text-[10px] text-zinc-400">
+                          {formatBDT(entry.unitComboPrice)}/combo
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+
+          const { item } = entry;
+          return (
           <div
-            key={`${item.productId}-${item.size}-${item.color}`}
+            key={entry.key}
             className="flex items-start gap-3 py-3 first:pt-0"
           >
             <img
@@ -178,16 +294,17 @@ export function CheckoutOrderSummary({
               )}
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
 
-      {items.length > 4 && (
+      {groupedEntries.length > 4 && (
         <button
           type="button"
           onClick={() => setShowAllItems((p) => !p)}
           className="text-xs font-semibold text-amber-700 hover:underline dark:text-amber-400"
         >
-          {showAllItems ? "Show fewer items" : `Show all ${items.length} items`}
+          {showAllItems ? "Show fewer items" : `Show all ${groupedEntries.length} items`}
         </button>
       )}
 

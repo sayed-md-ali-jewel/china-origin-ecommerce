@@ -199,7 +199,7 @@ export default function Navbar({
         }}
       >
         <div className="sf-container">
-          <div className="flex items-center justify-between h-18 sm:h-20">
+          <div className="flex items-center justify-between h-16 sm:h-20 gap-2">
             {/* Mobile menu trigger */}
             <div className="flex items-center lg:hidden">
               <button

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useCartStore } from "@/store/useCartStore";
+import { groupCartItems } from "@/lib/cartGrouping";
 import { formatCurrency } from "@/lib/utils";
 import {
   Trash2,
@@ -15,6 +16,8 @@ import {
   ShieldCheck,
   Truck,
   Layers,
+  Sparkles,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -23,6 +26,8 @@ export default function CartPage() {
     items,
     updateQuantity,
     removeItem,
+    updateComboQuantity,
+    removeCombo,
     clearCart,
     getSubtotal,
     getTotalPrice,
@@ -118,9 +123,114 @@ export default function CartPage() {
         <div className="lg:col-span-8 space-y-4">
           <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden shadow-sm">
             <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
-              {items.map((item) => (
+              {groupCartItems(items).map((entry) => {
+                if (entry.type === "combo") {
+                  return (
+                    <div
+                      key={entry.key}
+                      className="p-5 bg-emerald-50/35 dark:bg-emerald-950/15 space-y-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-emerald-200/60 dark:border-emerald-900/50">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                            <Sparkles className="w-3.5 h-3.5" />
+                            Frequently Bought Together Combo ({entry.items.length} items)
+                          </span>
+                          {entry.discountPercent > 0 && (
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 text-white">
+                              -{entry.discountPercent}% OFF
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeCombo(entry.bundleId)}
+                          className="text-zinc-400 hover:text-red-500 transition p-1"
+                          title="Remove combo"
+                          aria-label="Remove combo"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="space-y-3">
+                        {entry.items.map((item) => (
+                          <div
+                            key={`${item.productId}-${item.size}-${item.color}`}
+                            className="flex items-center justify-between gap-4"
+                          >
+                            <div className="flex gap-3.5 items-center min-w-0">
+                              <div className="relative w-14 h-16 bg-zinc-100 dark:bg-zinc-800 rounded-lg overflow-hidden flex-shrink-0">
+                                <Image
+                                  src={item.image}
+                                  alt={item.title}
+                                  fill
+                                  className="object-cover"
+                                  sizes="56px"
+                                />
+                              </div>
+                              <div className="min-w-0">
+                                <Link
+                                  href={`/products/${item.slug}`}
+                                  className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 hover:text-amber-700 dark:hover:text-amber-400 transition line-clamp-1"
+                                >
+                                  {item.title}
+                                </Link>
+                                <p className="text-xs text-zinc-500 mt-0.5">
+                                  Size: <span className="font-bold">{item.size}</span> &bull; Color:{" "}
+                                  <span className="font-bold">{item.color}</span>
+                                </p>
+                              </div>
+                            </div>
+                            <p className="text-sm font-semibold tabular-nums text-zinc-900 dark:text-zinc-100 shrink-0">
+                              {formatCurrency(item.activePrice)}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex items-center justify-between pt-3 border-t border-emerald-200/60 dark:border-emerald-900/50">
+                        <div className="flex items-center border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 rounded-lg">
+                          <button
+                            type="button"
+                            onClick={() => updateComboQuantity(entry.bundleId, -1)}
+                            className="p-2 text-zinc-500 hover:text-zinc-950 dark:hover:text-white"
+                            aria-label="Decrease combo quantity"
+                          >
+                            <Minus className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="w-10 text-center text-xs font-bold tabular-nums">
+                            {entry.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => updateComboQuantity(entry.bundleId, 1)}
+                            className="p-2 text-zinc-500 hover:text-zinc-950 dark:hover:text-white"
+                            aria-label="Increase combo quantity"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        <div className="text-right">
+                          <p className="text-base font-bold text-zinc-900 dark:text-zinc-100 tabular-nums">
+                            {formatCurrency(entry.totalPrice)}
+                          </p>
+                          {entry.quantity > 1 && (
+                            <p className="text-[11px] text-zinc-400 tabular-nums">
+                              {formatCurrency(entry.unitComboPrice)} / combo
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
+
+                const { item } = entry;
+                return (
                 <div
-                  key={`${item.productId}-${item.size}-${item.color}`}
+                  key={entry.key}
                   className="p-5 flex flex-col sm:flex-row gap-5 items-start sm:items-center justify-between"
                 >
                   <div className="flex gap-4 items-center">
@@ -206,7 +316,8 @@ export default function CartPage() {
                     </button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>

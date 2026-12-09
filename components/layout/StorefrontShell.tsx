@@ -78,11 +78,11 @@ export default function StorefrontShell({ children }: StorefrontShellProps) {
   }
 
   return (
-    <>
+    <div className="min-h-screen flex flex-col overflow-x-clip">
       <CartDrawer />
       <Navbar settings={siteSettings} />
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 min-w-0">{children}</main>
       <Footer settings={siteSettings} />
-    </>
+    </div>
   );
 }

@@ -42,7 +42,7 @@ export function AdminPageHeader({
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/90 dark:border-zinc-800">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="text-[28px] font-bold tracking-tight text-[#111827] dark:text-zinc-50 leading-tight">
+          <h1 className="text-xl sm:text-2xl lg:text-[28px] font-bold tracking-tight text-[#111827] dark:text-zinc-50 leading-tight">
             {title}
           </h1>
           {badge}
@@ -408,11 +408,11 @@ export function AdminModal({
 }: AdminModalProps) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/55 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-slate-950/55 flex items-center justify-center p-2.5 sm:p-4">
       <div
         className={`bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 rounded-xl w-full ${maxWidth} max-h-[90vh] flex flex-col overflow-hidden`}
       >
-        <div className="px-5 py-3.5 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between shrink-0">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-zinc-800 flex items-center justify-between shrink-0">
           <div>
             <h3 className="text-sm font-semibold text-slate-900 dark:text-zinc-50">
               {title}
@@ -433,9 +433,9 @@ export function AdminModal({
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="p-5 overflow-y-auto flex-1">{children}</div>
+        <div className="p-4 sm:p-5 overflow-y-auto flex-1">{children}</div>
         {footer && (
-          <div className="px-5 py-3 border-t border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950/60 flex items-center justify-end gap-2 shrink-0">
+          <div className="px-4 sm:px-5 py-3 border-t border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-zinc-950/60 flex flex-wrap items-center justify-end gap-2 shrink-0">
             {footer}
           </div>
         )}

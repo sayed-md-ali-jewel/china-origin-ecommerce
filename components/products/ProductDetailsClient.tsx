@@ -884,6 +884,9 @@ export default function ProductDetailsClient({
               moq: item.moq || 1,
               bulkPricing: item.bulkPricing || [],
               isBulkAvailable: item.isBulkAvailable || false,
+              isFbtBundle: true,
+              fbtBundleId: `fbt-${product._id}`,
+              fbtDiscountPercent: appliedDiscountPercent,
             });
           });
           toast.success(`Added ${bundleItems.length} items to your shopping bag`);
