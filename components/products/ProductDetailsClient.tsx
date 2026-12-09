@@ -569,7 +569,7 @@ export default function ProductDetailsClient({
                       aria-label={`Select color ${color.name}`}
                       className={`relative h-10 w-10 rounded-full border p-0.5 transition-all ${
                         active
-                          ? "ring-2 ring-zinc-950 ring-offset-2 border-zinc-950 dark:ring-white dark:ring-offset-zinc-950"
+                          ? "ring-2 ring-[var(--sf-accent)] ring-offset-2 border-[var(--sf-accent)] dark:ring-white dark:ring-offset-zinc-950"
                           : "border-zinc-300 hover:scale-105 dark:border-zinc-700"
                       } ${oos ? "opacity-45" : ""}`}
                     >

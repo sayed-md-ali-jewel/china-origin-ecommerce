@@ -413,7 +413,7 @@ export default function Navbar({
               {header.showSearch !== false && (
                 <button
                   onClick={() => setSearchOpen(!searchOpen)}
-                  className="p-2 rounded-lg text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+                  className="p-2 rounded-lg text-[var(--sf-title)] dark:text-zinc-300 hover:text-[var(--sf-menu-hover)] dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
                   aria-label="Search catalog"
                 >
                   <Search className="w-4 h-4" />
@@ -426,13 +426,13 @@ export default function Navbar({
               {header.showWishlist !== false && (
                 <Link
                   href="/wishlist"
-                  className="relative w-9 h-9 rounded-lg text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition inline-flex items-center justify-center"
+                  className="relative w-9 h-9 rounded-lg text-[var(--sf-title)] dark:text-zinc-300 hover:text-[var(--sf-menu-hover)] dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition inline-flex items-center justify-center"
                   aria-label="Wishlist"
                   title="Saved Wishlist"
                 >
                   <Heart className="w-4 h-4" />
                   {wishlistCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 bg-rose-500 text-white text-[10px] leading-none rounded-full inline-flex items-center justify-center font-semibold shadow-sm">
+                    <span className="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 bg-[var(--sf-accent)] text-white text-[10px] leading-none rounded-full inline-flex items-center justify-center font-semibold shadow-sm">
                       {wishlistCount > 99 ? "99+" : wishlistCount}
                     </span>
                   )}
@@ -444,7 +444,7 @@ export default function Navbar({
                 <div className="relative">
                 <button
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                  className="p-2 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition flex items-center gap-1"
+                  className="p-2 text-[var(--sf-title)] dark:text-zinc-300 hover:text-[var(--sf-menu-hover)] dark:hover:text-white transition flex items-center gap-1"
                   aria-label="User account"
                 >
                   <UserIcon className="w-4 h-4" />
@@ -565,12 +565,12 @@ export default function Navbar({
                 <button
                   type="button"
                   onClick={() => toggleCartDrawer(true)}
-                  className="relative w-10 h-10 inline-flex items-center justify-center rounded-lg text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+                  className="relative w-10 h-10 inline-flex items-center justify-center rounded-lg text-[var(--sf-title)] dark:text-zinc-100 hover:text-[var(--sf-menu-hover)] hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
                   aria-label="View shopping bag"
                 >
                   <ShoppingBag className="w-5 h-5" />
                   {cartCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-amber-600 text-white text-[10px] leading-none rounded-full inline-flex items-center justify-center font-semibold shadow-sm">
+                    <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-[var(--sf-btn-bg)] text-[var(--sf-btn-text)] text-[10px] leading-none rounded-full inline-flex items-center justify-center font-semibold shadow-sm">
                       {cartCount > 99 ? "99+" : cartCount}
                     </span>
                   )}

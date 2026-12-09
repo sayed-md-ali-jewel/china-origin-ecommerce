@@ -254,7 +254,7 @@ export function WishlistCard({
                   setSizePickerOpen(true);
                 }
               }}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-zinc-950 px-3.5 text-xs font-bold text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[var(--sf-btn-bg)] px-3.5 text-xs font-bold text-[var(--sf-btn-text)] hover:bg-[var(--sf-btn-hover)] dark:bg-white dark:text-zinc-950 transition-colors"
             >
               <ShoppingBag className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Move to Bag</span>
@@ -282,10 +282,10 @@ export function WishlistCard({
         setIsCardHovered(false);
         setHoveredColorIdx(null);
       }}
-      className={`group relative flex flex-col rounded-2xl border bg-white overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg dark:bg-zinc-900 ${
+      className={`group sf-card-hover relative flex flex-col rounded-2xl border bg-[var(--sf-surface-bg)] overflow-hidden hover:-translate-y-0.5 dark:bg-zinc-900 ${
         selected
-          ? "border-zinc-950 ring-2 ring-zinc-950/15 dark:border-amber-500"
-          : "border-zinc-200/80 dark:border-zinc-800"
+          ? "border-[var(--sf-accent)] ring-2 ring-[var(--sf-accent)]/20 dark:border-amber-500"
+          : "border-[var(--sf-border)] dark:border-zinc-800"
       }`}
     >
       {/* Image */}
@@ -459,7 +459,7 @@ export function WishlistCard({
           <Link href={pdpHref} className="block">
             <h3
               title={product.title}
-              className="font-serif text-sm font-semibold text-zinc-900 hover:text-amber-700 dark:text-zinc-100 line-clamp-2 leading-snug"
+              className="font-serif text-sm font-semibold text-[var(--sf-title)] hover:text-[var(--sf-accent)] dark:text-zinc-100 line-clamp-2 leading-snug"
             >
               {product.title}
             </h3>
@@ -500,7 +500,7 @@ export function WishlistCard({
                     }}
                     className={`h-4 w-4 rounded-full border transition-transform ${
                       isSel
-                        ? "ring-2 ring-zinc-950 ring-offset-1 scale-110 dark:ring-white dark:ring-offset-zinc-900"
+                        ? "ring-2 ring-[var(--sf-accent)] border-[var(--sf-accent)] ring-offset-1 scale-110 dark:ring-white dark:ring-offset-zinc-900"
                         : light
                         ? "border-zinc-300"
                         : "border-black/15"
@@ -558,7 +558,7 @@ export function WishlistCard({
             ) : variant === "wholesale" ? (
               <Link
                 href={`/bulk-order?productId=${product._id}`}
-                className="flex-1 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-amber-600 text-xs font-bold uppercase tracking-wider text-white hover:bg-amber-700 transition-colors"
+                className="flex-1 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[var(--sf-accent)] text-xs font-bold uppercase tracking-wider text-white hover:opacity-90 transition-colors"
               >
                 Add Bulk Order
               </Link>
@@ -576,7 +576,7 @@ export function WishlistCard({
                     setSizePickerOpen((p) => !p);
                   }
                 }}
-                className="flex-1 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-zinc-950 text-xs font-bold uppercase tracking-wider text-white hover:bg-zinc-800 transition-colors dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+                className="flex-1 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[var(--sf-btn-bg)] text-xs font-bold uppercase tracking-wider text-[var(--sf-btn-text)] hover:bg-[var(--sf-btn-hover)] transition-colors dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
               >
                 <ShoppingBag className="h-3.5 w-3.5" />
                 Move to Bag

@@ -438,7 +438,7 @@ export default function WishlistPageClient({
               <button
                 type="button"
                 onClick={() => setShareOpen(true)}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 text-xs font-semibold text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--sf-border)] bg-[var(--sf-surface-bg)] px-3.5 text-xs font-semibold text-[var(--sf-title)] hover:border-[var(--sf-accent)] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 transition-colors"
               >
                 <Share2 className="h-3.5 w-3.5" />
                 Share wishlist
@@ -446,7 +446,7 @@ export default function WishlistPageClient({
               <button
                 type="button"
                 onClick={handleAddAllAvailable}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-zinc-950 px-4 text-xs font-bold uppercase tracking-wider text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[var(--sf-btn-bg)] px-4 text-xs font-bold uppercase tracking-wider text-[var(--sf-btn-text)] hover:bg-[var(--sf-btn-hover)] dark:bg-white dark:text-zinc-950 transition-colors"
               >
                 <ShoppingBag className="h-3.5 w-3.5" />
                 Add all available to bag
@@ -455,7 +455,7 @@ export default function WishlistPageClient({
           )}
           <Link
             href="/shop"
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-zinc-200 px-4 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300"
+            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--sf-border)] bg-[var(--sf-surface-bg)] px-4 text-xs font-semibold text-[var(--sf-title)] hover:border-[var(--sf-accent)] dark:border-zinc-700 dark:text-zinc-300 transition-colors"
           >
             Continue Shopping
             <ArrowRight className="h-3.5 w-3.5" />
@@ -497,8 +497,8 @@ export default function WishlistPageClient({
                 onClick={() => setActiveCollection(col)}
                 className={`h-8 rounded-full border px-3.5 text-xs font-semibold transition-colors ${
                   activeCollection === col
-                    ? "border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950"
-                    : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                    ? "border-[var(--sf-tab-active-bg)] bg-[var(--sf-tab-active-bg)] text-[var(--sf-tab-active-text)] dark:border-white dark:bg-white dark:text-zinc-950"
+                    : "border-[var(--sf-border)] bg-[var(--sf-surface-bg)] text-[var(--sf-subtitle)] hover:border-[var(--sf-accent)] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
                 }`}
               >
                 {col === "All" ? "All Saved" : col}
@@ -526,10 +526,19 @@ export default function WishlistPageClient({
                   key={chip.id}
                   type="button"
                   onClick={() => setActiveFilter(chip.id)}
+                  style={
+                    activeFilter === chip.id
+                      ? {
+                          borderColor: "var(--sf-accent)",
+                          backgroundColor: "color-mix(in srgb, var(--sf-accent) 10%, transparent)",
+                          color: "var(--sf-accent)",
+                        }
+                      : undefined
+                  }
                   className={`h-8 rounded-full border px-3 text-xs font-medium transition-colors ${
                     activeFilter === chip.id
-                      ? "border-amber-600 bg-amber-50 text-amber-900 font-semibold dark:bg-amber-950/50 dark:text-amber-200"
-                      : "border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                      ? "font-semibold"
+                      : "border-[var(--sf-border)] bg-[var(--sf-surface-bg)] text-[var(--sf-subtitle)] hover:border-[var(--sf-accent)] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
                   }`}
                 >
                   {chip.label}
@@ -555,8 +564,8 @@ export default function WishlistPageClient({
                 onClick={() => setWholesaleView((p) => !p)}
                 className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors ${
                   wholesaleView
-                    ? "border-amber-600 bg-amber-600 text-white"
-                    : "border-zinc-200 bg-white text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                    ? "border-[var(--sf-accent)] bg-[var(--sf-accent)] text-white"
+                    : "border-[var(--sf-border)] bg-[var(--sf-surface-bg)] text-[var(--sf-title)] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
                 }`}
               >
                 <Building2 className="h-3.5 w-3.5" />
@@ -760,8 +769,8 @@ export default function WishlistPageClient({
 
       {/* Recommendations */}
       {visibleBaseProducts.length > 0 && recommendations.length > 0 && (
-        <section className="pt-10 border-t border-zinc-200 dark:border-zinc-800 space-y-5">
-          <h2 className="font-serif text-xl font-bold text-zinc-950 dark:text-white">
+        <section className="pt-10 border-t border-[var(--sf-border)] dark:border-zinc-800 space-y-5">
+          <h2 className="font-serif text-xl font-bold text-[var(--sf-title)] dark:text-white">
             You May Also Like
           </h2>
           <div className="grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-3 md:gap-x-4 md:gap-y-6 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-7 xl:grid-cols-5 xl:gap-x-6 xl:gap-y-8">
@@ -773,7 +782,7 @@ export default function WishlistPageClient({
       )}
 
       {/* Trust Strip */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 rounded-2xl border border-zinc-200 bg-zinc-50/70 p-6 dark:border-zinc-800 dark:bg-zinc-900/50">
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4 rounded-2xl border border-[var(--sf-border)] bg-[var(--sf-surface-bg)] p-6 dark:border-zinc-800 dark:bg-zinc-900/50">
         {[
           { icon: Award, title: "Artisanal Quality", desc: "Combed luxury textiles" },
           { icon: Truck, title: "Express Delivery", desc: "24–48h Dhaka dispatch" },
@@ -783,12 +792,12 @@ export default function WishlistPageClient({
           const Icon = item.icon;
           return (
             <div key={item.title} className="flex items-start gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white border border-zinc-200 text-amber-600 dark:bg-zinc-950 dark:border-zinc-800">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--sf-page-bg)] border border-[var(--sf-border)] text-[var(--sf-accent)] dark:bg-zinc-950 dark:border-zinc-800">
                 <Icon className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-xs font-bold text-zinc-950 dark:text-white">{item.title}</p>
-                <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{item.desc}</p>
+                <p className="text-xs font-bold text-[var(--sf-title)] dark:text-white">{item.title}</p>
+                <p className="text-[11px] text-[var(--sf-subtitle)] dark:text-zinc-400">{item.desc}</p>
               </div>
             </div>
           );

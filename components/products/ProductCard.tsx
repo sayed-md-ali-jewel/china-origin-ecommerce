@@ -584,7 +584,7 @@ function ProductCardComponent({
                       }}
                       className={`h-4 w-4 rounded-full border transition-transform ${
                         selected
-                          ? "ring-2 ring-zinc-950 ring-offset-1 scale-110 dark:ring-white dark:ring-offset-zinc-900"
+                          ? "ring-2 ring-[var(--sf-accent)] border-[var(--sf-accent)] ring-offset-1 scale-110 dark:ring-white dark:ring-offset-zinc-900"
                           : light
                           ? "border-zinc-300 dark:border-zinc-600"
                           : "border-black/15"
