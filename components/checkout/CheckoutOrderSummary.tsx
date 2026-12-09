@@ -113,15 +113,29 @@ export function CheckoutOrderSummary({
                 key={entry.key}
                 className="py-3 first:pt-0"
               >
-                <div className="rounded-xl border border-emerald-200/90 bg-emerald-50/40 p-3 space-y-2.5 dark:border-emerald-900/70 dark:bg-emerald-950/20">
-                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-emerald-200/60 dark:border-emerald-900/50">
+                <div
+                  style={{
+                    borderColor:
+                      "color-mix(in srgb, var(--sf-accent) 32%, var(--sf-border))",
+                    backgroundColor:
+                      "color-mix(in srgb, var(--sf-accent) 6%, var(--sf-surface-bg))",
+                  }}
+                  className="rounded-xl border p-3 space-y-2.5"
+                >
+                  <div
+                    style={{
+                      borderColor:
+                        "color-mix(in srgb, var(--sf-accent) 22%, var(--sf-border))",
+                    }}
+                    className="flex items-center justify-between gap-2 pb-2 border-b"
+                  >
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--sf-accent)] dark:text-emerald-300">
                         <Sparkles className="h-3 w-3" />
                         Combo ({entry.items.length} items)
                       </span>
                       {entry.discountPercent > 0 && (
-                        <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                        <span className="rounded bg-[var(--sf-accent)] px-1.5 py-0.5 text-[10px] font-bold text-white">
                           -{entry.discountPercent}%
                         </span>
                       )}
@@ -175,7 +189,13 @@ export function CheckoutOrderSummary({
                     ))}
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-emerald-200/60 dark:border-emerald-900/50">
+                  <div
+                    style={{
+                      borderColor:
+                        "color-mix(in srgb, var(--sf-accent) 22%, var(--sf-border))",
+                    }}
+                    className="flex items-center justify-between pt-2 border-t"
+                  >
                     {onUpdateComboQuantity ? (
                       <div className="inline-flex h-7 items-center rounded-lg border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-950">
                         <button

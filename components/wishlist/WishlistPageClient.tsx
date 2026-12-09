@@ -371,7 +371,7 @@ export default function WishlistPageClient({
   };
 
   return (
-    <div className="max-w-[1400px] mx-auto px-4 md:px-8 xl:px-12 py-6 lg:py-10 space-y-8">
+    <div className="sf-container py-6 lg:py-10 space-y-8">
       {/* Breadcrumb */}
       <nav
         aria-label="Breadcrumb"

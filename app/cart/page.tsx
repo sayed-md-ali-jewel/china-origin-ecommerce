@@ -128,16 +128,26 @@ export default function CartPage() {
                   return (
                     <div
                       key={entry.key}
-                      className="p-5 bg-emerald-50/35 dark:bg-emerald-950/15 space-y-4"
+                      style={{
+                        backgroundColor:
+                          "color-mix(in srgb, var(--sf-accent) 6%, var(--sf-surface-bg))",
+                      }}
+                      className="p-5 space-y-4"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-emerald-200/60 dark:border-emerald-900/50">
+                      <div
+                        style={{
+                          borderColor:
+                            "color-mix(in srgb, var(--sf-accent) 22%, var(--sf-border))",
+                        }}
+                        className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b"
+                      >
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--sf-accent)] dark:text-emerald-300">
                             <Sparkles className="w-3.5 h-3.5" />
                             Frequently Bought Together Combo ({entry.items.length} items)
                           </span>
                           {entry.discountPercent > 0 && (
-                            <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-600 text-white">
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-[var(--sf-accent)] text-white">
                               -{entry.discountPercent}% OFF
                             </span>
                           )}
@@ -199,7 +209,13 @@ export default function CartPage() {
                         ))}
                       </div>
 
-                      <div className="flex items-center justify-between pt-3 border-t border-emerald-200/60 dark:border-emerald-900/50">
+                      <div
+                        style={{
+                          borderColor:
+                            "color-mix(in srgb, var(--sf-accent) 22%, var(--sf-border))",
+                        }}
+                        className="flex items-center justify-between pt-3 border-t"
+                      >
                         <div className="flex items-center border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 rounded-lg">
                           <button
                             type="button"

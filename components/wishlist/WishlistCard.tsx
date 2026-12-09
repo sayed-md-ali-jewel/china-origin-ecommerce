@@ -289,7 +289,7 @@ export function WishlistCard({
       }`}
     >
       {/* Image */}
-      <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#F5F5F4] dark:bg-zinc-950">
+      <div className="relative aspect-square w-full overflow-hidden bg-[#F5F5F4] dark:bg-zinc-950">
         <Link href={pdpHref} className="block h-full w-full">
           {imgError ? (
             <div className="flex h-full w-full items-center justify-center text-zinc-300">

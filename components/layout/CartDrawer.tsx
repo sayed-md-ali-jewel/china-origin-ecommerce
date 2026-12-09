@@ -91,16 +91,28 @@ export default function CartDrawer() {
                       return (
                         <div
                           key={entry.key}
-                          className="rounded-xl border border-emerald-200/90 dark:border-emerald-900/70 bg-emerald-50/40 dark:bg-emerald-950/20 p-3.5 space-y-3"
+                          style={{
+                            borderColor:
+                              "color-mix(in srgb, var(--sf-accent) 32%, var(--sf-border))",
+                            backgroundColor:
+                              "color-mix(in srgb, var(--sf-accent) 6%, var(--sf-surface-bg))",
+                          }}
+                          className="rounded-xl border p-3.5 space-y-3"
                         >
-                          <div className="flex items-center justify-between gap-2 pb-2 border-b border-emerald-200/60 dark:border-emerald-900/50">
+                          <div
+                            style={{
+                              borderColor:
+                                "color-mix(in srgb, var(--sf-accent) 22%, var(--sf-border))",
+                            }}
+                            className="flex items-center justify-between gap-2 pb-2 border-b"
+                          >
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--sf-accent)] dark:text-emerald-300">
                                 <Sparkles className="w-3 h-3" />
                                 Combo ({entry.items.length} items)
                               </span>
                               {entry.discountPercent > 0 && (
-                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--sf-accent)] text-white">
                                   -{entry.discountPercent}%
                                 </span>
                               )}
@@ -156,7 +168,13 @@ export default function CartDrawer() {
                             ))}
                           </div>
 
-                          <div className="flex items-center justify-between pt-2 border-t border-emerald-200/60 dark:border-emerald-900/50">
+                          <div
+                            style={{
+                              borderColor:
+                                "color-mix(in srgb, var(--sf-accent) 22%, var(--sf-border))",
+                            }}
+                            className="flex items-center justify-between pt-2 border-t"
+                          >
                             <div className="flex items-center border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 rounded">
                               <button
                                 type="button"
