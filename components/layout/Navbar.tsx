@@ -256,6 +256,9 @@ export default function Navbar({
                   item.href === "/"
                     ? pathname === "/"
                     : pathname?.startsWith(item.href);
+                const isMenuOpen =
+                  (hasMega && activeMegaMenuItem?.id === item.id) ||
+                  (hasDropdown && openDropdownId === item.id);
 
                 if (item.highlight) {
                   return (
@@ -303,10 +306,10 @@ export default function Navbar({
                       href={item.href}
                       target={item.openInNewTab ? "_blank" : undefined}
                       rel={item.openInNewTab ? "noopener noreferrer" : undefined}
-                      className={`sf-nav tracking-wider uppercase transition py-2 inline-flex items-center gap-1 ${
-                        isActive
+                      className={`group/nav relative sf-nav tracking-wider uppercase transition-colors duration-200 py-2 inline-flex items-center gap-1 ${
+                        isActive || isMenuOpen
                           ? "text-amber-700 dark:text-amber-400 font-semibold"
-                          : "text-zinc-700 dark:text-zinc-200 hover:text-zinc-950 dark:hover:text-white"
+                          : "text-zinc-700 dark:text-zinc-200 hover:text-amber-700 dark:hover:text-amber-400"
                       }`}
                     >
                       <span>{item.label}</span>
@@ -321,8 +324,21 @@ export default function Navbar({
                         </span>
                       )}
                       {(hasMega || hasDropdown) && (
-                        <ChevronDown className="w-3.5 h-3.5 opacity-60" />
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                            isMenuOpen
+                              ? "rotate-180 opacity-100 text-amber-700 dark:text-amber-400"
+                              : "opacity-60 group-hover/nav:opacity-100"
+                          }`}
+                        />
                       )}
+                      <span
+                        className={`pointer-events-none absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-amber-700 dark:bg-amber-400 origin-left transition-transform duration-200 ${
+                          isActive || isMenuOpen
+                            ? "scale-x-100"
+                            : "scale-x-0 group-hover/nav:scale-x-100"
+                        }`}
+                      />
                     </Link>
 
                     {/* Standard Child Dropdown */}
@@ -336,7 +352,7 @@ export default function Navbar({
                               target={sub.openInNewTab ? "_blank" : undefined}
                               rel={sub.openInNewTab ? "noopener noreferrer" : undefined}
                               onClick={() => setOpenDropdownId(null)}
-                              className="flex items-center justify-between gap-2 px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:text-amber-700"
+                              className="flex items-center justify-between gap-2 px-4 py-2 text-[12.5px] font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 hover:text-amber-700"
                             >
                               <span>{sub.label}</span>
                               {sub.badge && (
