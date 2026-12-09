@@ -535,7 +535,7 @@ export default function AdminPaymentsClient() {
                   onChange={(e) =>
                     setManualAccounts((p) => ({ ...p, bankAccountName: e.target.value }))
                   }
-                  placeholder="Aura Apparel Ltd."
+                  placeholder="China Origin Ltd."
                   className="h-11 w-full px-3 !bg-transparent text-[12.5px] text-slate-800 dark:text-zinc-100 focus:!outline-none !border-0 !ring-0"
                 />
               </div>

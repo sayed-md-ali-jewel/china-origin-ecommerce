@@ -474,7 +474,7 @@ export async function processValidatedOrder(
     sendEmail({
       to: finalCustomerEmail,
       subject: `Order Confirmation #${orderNumber} - ${
-        process.env.NEXT_PUBLIC_BRAND_NAME || "AURA APPAREL"
+        process.env.NEXT_PUBLIC_BRAND_NAME || "CHINA ORIGIN"
       }`,
       html: buildOrderStatusEmail(
         orderNumber,

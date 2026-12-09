@@ -202,7 +202,7 @@ const SiteSettingsSchema = new Schema<ISiteSettingsDoc>(
       nagadNumber: { type: String, default: "01700-000000" },
       nagadAccountType: { type: String, default: "Merchant" },
       bankName: { type: String, default: "Eastern Bank PLC" },
-      bankAccountName: { type: String, default: "Aura Apparel Ltd." },
+      bankAccountName: { type: String, default: "China Origin Ltd." },
       bankAccountNumber: { type: String, default: "112-0049-8832-01" },
       bankBranch: { type: String, default: "Gulshan Branch" },
       bankRoutingNumber: { type: String, default: "" },

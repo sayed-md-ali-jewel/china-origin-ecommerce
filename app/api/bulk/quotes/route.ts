@@ -161,7 +161,7 @@ export async function POST(req: Request) {
     // Notify customer
     sendEmail({
       to: data.guestEmail,
-      subject: `Quotation Request Received #${quoteNumber} - ${process.env.NEXT_PUBLIC_BRAND_NAME || "AURA APPAREL"}`,
+      subject: `Quotation Request Received #${quoteNumber} - ${process.env.NEXT_PUBLIC_BRAND_NAME || "CHINA ORIGIN"}`,
       html: buildQuoteNotificationEmail(quoteNumber, "Pending Review", data.companyName),
     }).catch(console.error);
 

@@ -206,7 +206,7 @@ export function WishlistCard({
         <div className="flex-1 min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-              {product.brand || "Aura Apparel"}
+              {product.brand || "China Origin"}
             </span>
             {statusPill}
             {savedSizeName && (
@@ -452,7 +452,7 @@ export function WishlistCard({
       <div className="flex flex-1 flex-col justify-between p-3.5 space-y-3">
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-            <span className="truncate">{product.brand || "Aura Apparel"}</span>
+            <span className="truncate">{product.brand || "China Origin"}</span>
             <span className="shrink-0">{product.category}</span>
           </div>
 

@@ -278,7 +278,7 @@ function ProductCardComponent({
         <div className="flex flex-1 flex-col justify-between py-1 space-y-3">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-zinc-400">
-              <span>{product.brand || "Aura Apparel"}</span>
+              <span>{product.brand || "China Origin"}</span>
               <span>{product.category}</span>
             </div>
             <Link href={pdpHref} className="block">
@@ -529,7 +529,7 @@ function ProductCardComponent({
           <div className="space-y-1.5">
             {/* Brand & Department */}
             <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-widest text-zinc-400">
-              <span className="truncate">{product.brand || "Aura Apparel"}</span>
+              <span className="truncate">{product.brand || "China Origin"}</span>
               <span className="shrink-0">{product.category}</span>
             </div>
 
@@ -713,7 +713,7 @@ function ProductCardComponent({
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-widest text-amber-600">
-                      {product.brand || "Aura Apparel"}
+                      {product.brand || "China Origin"}
                     </p>
                     <h3 className="font-serif text-lg font-bold text-zinc-950 dark:text-white">
                       {product.title}

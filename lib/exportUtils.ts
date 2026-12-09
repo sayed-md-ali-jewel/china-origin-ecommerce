@@ -100,7 +100,7 @@ export function exportToPDF(options: {
 <html>
 <head>
   <meta charset="utf-8" />
-  <title>${escapeHtml(title)} — Aura Apparel</title>
+  <title>${escapeHtml(title)} — China Origin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -282,7 +282,7 @@ export function exportToPDF(options: {
     <div class="content">
       <div class="header">
         <div>
-          <div class="brand-pill">Aura Apparel &bull; Official Report</div>
+          <div class="brand-pill">China Origin &bull; Official Report</div>
           <h1>${escapeHtml(title)}</h1>
           ${subtitle ? `<div class="sub">${escapeHtml(subtitle)}</div>` : ""}
         </div>
@@ -299,7 +299,7 @@ export function exportToPDF(options: {
         </table>
       </div>
       <div class="footer">
-        <span>Aura Apparel &bull; Admin Management System</span>
+        <span>China Origin &bull; Admin Management System</span>
         <span>Confidential Business Report</span>
       </div>
     </div>

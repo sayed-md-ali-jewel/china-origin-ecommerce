@@ -87,7 +87,7 @@ export async function initiateSSLCommerzSession(input: SSLCommerzInitInput) {
     cancel_url: config.cancelUrl,
     ipn_url: config.ipnUrl,
     shipping_method: "Courier",
-    product_name: input.productNames.slice(0, 250) || "Aura Apparel Order",
+    product_name: input.productNames.slice(0, 250) || "China Origin Order",
     product_category: input.productCategory || "Apparel",
     product_profile: "physical-goods",
     num_of_item: String(input.numItems || 1),

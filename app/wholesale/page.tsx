@@ -15,7 +15,7 @@ import {
 export const metadata = {
   title: `B2B Wholesale & Commercial Manufacturing Program | ${BRAND.name}`,
   description:
-    "Join the AURA Apparel B2B Wholesale Program. Factory-direct margins, low MOQs, custom labeling, and advance deposit payment terms.",
+    "Join the China Origin B2B Wholesale Program. Factory-direct margins, low MOQs, custom labeling, and advance deposit payment terms.",
 };
 
 export default function WholesalePage() {

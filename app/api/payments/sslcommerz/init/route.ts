@@ -33,7 +33,7 @@ export async function POST(req: Request) {
     let city = "Dhaka";
     let postalCode = "1200";
     let country = "Bangladesh";
-    let productNames = "Aura Apparel Order";
+    let productNames = "China Origin Order";
     let numItems = 1;
     let tranId = "";
     let resolvedOrderId: any = undefined;

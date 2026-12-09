@@ -5,7 +5,7 @@ import { Award, Factory, ShieldCheck, Sparkles, ArrowRight } from "lucide-react"
 
 export const metadata = {
   title: `About Our Atelier & Factory | ${BRAND.name}`,
-  description: "The story, heritage, and dual manufacturing model of AURA Apparel.",
+  description: "The story, heritage, and dual manufacturing model of China Origin.",
 };
 
 export default function AboutPage() {

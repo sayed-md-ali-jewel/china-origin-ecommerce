@@ -506,7 +506,7 @@ export default function ProductDetailsClient({
             <div className="space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400">
-                  {product.brand || "Aura Apparel"} · {product.category} /{" "}
+                  {product.brand || "China Origin"} · {product.category} /{" "}
                   {product.subCategory || "Apparel"}
                 </span>
                 <a

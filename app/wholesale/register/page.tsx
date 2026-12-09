@@ -82,7 +82,7 @@ export default function WholesaleRegisterPage() {
           Application Submitted
         </h1>
         <p className="text-sm text-zinc-500 leading-relaxed">
-          Thank you for applying to the AURA Apparel B2B Wholesale Network. Our commercial review team will verify your tax ID (BIN/TIN) and notify you via email within 24-48 hours.
+          Thank you for applying to the China Origin B2B Wholesale Network. Our commercial review team will verify your tax ID (BIN/TIN) and notify you via email within 24-48 hours.
         </p>
         <div className="pt-4 flex justify-center gap-4">
           <Link

@@ -215,7 +215,7 @@ export default async function OrderConfirmationPage({ params, searchParams }: Pr
               Track future orders &amp; download invoices anytime
             </p>
             <p className="text-[11px] text-zinc-500">
-              Create an Aura Apparel account using {order.customerEmail}.
+              Create a China Origin account using {order.customerEmail}.
             </p>
           </div>
         </div>

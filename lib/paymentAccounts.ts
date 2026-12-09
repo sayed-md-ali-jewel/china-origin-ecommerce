@@ -16,7 +16,7 @@ export const DEFAULT_MANUAL_PAYMENT_ACCOUNTS: IManualPaymentAccounts = {
   nagadNumber: "01700-000000",
   nagadAccountType: "Merchant",
   bankName: "Eastern Bank PLC",
-  bankAccountName: "Aura Apparel Ltd.",
+  bankAccountName: "China Origin Ltd.",
   bankAccountNumber: "112-0049-8832-01",
   bankBranch: "Gulshan Branch",
   bankRoutingNumber: "",

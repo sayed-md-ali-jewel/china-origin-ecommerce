@@ -151,7 +151,7 @@ export function ShareDialog({ open, itemCount, onClose }: ShareDialogProps) {
         {isPublic && (
           <div className="grid grid-cols-2 gap-2 pt-1">
             <a
-              href={`https://wa.me/?text=${encodeURIComponent(`Check out my Aura Apparel wishlist: ${shareUrl}`)}`}
+              href={`https://wa.me/?text=${encodeURIComponent(`Check out my China Origin wishlist: ${shareUrl}`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="flex h-10 items-center justify-center rounded-xl border border-zinc-200 text-xs font-semibold hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-800"

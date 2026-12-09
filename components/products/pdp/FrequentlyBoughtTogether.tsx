@@ -156,7 +156,7 @@ export function FrequentlyBoughtTogether({
               <div className="flex flex-1 flex-col justify-between p-3 space-y-1.5">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 truncate">
-                    {product.brand || "Aura Apparel"}
+                    {product.brand || "China Origin"}
                   </p>
                   <p
                     title={product.title}
