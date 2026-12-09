@@ -16,6 +16,7 @@ import {
   ShoppingBag,
   Truck,
   Wallet,
+  RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -80,6 +81,16 @@ export default function AdminOrdersClient({
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [filterPayment, setFilterPayment] = useState<string>("all");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+
+  // Bulk Courier Booking State
+  const [selectedOrderIds, setSelectedOrderIds] = useState<string[]>([]);
+  const [bulkModalOpen, setBulkModalOpen] = useState(false);
+  const [bulkProvider, setBulkProvider] = useState<"steadfast" | "pathao">("steadfast");
+  const [bulkSubmitting, setBulkSubmitting] = useState(false);
+  const [bulkResult, setBulkResult] = useState<{
+    succeeded: Array<{ orderId: string; orderNumber: string; consignmentId: string; trackingCode: string }>;
+    failed: Array<{ orderId: string; error: string }>;
+  } | null>(null);
   const [selectedOrder, setSelectedOrder] = useState<IOrder | null>(null);
   const [statusModalOrder, setStatusModalOrder] = useState<IOrder | null>(null);
   const [draftPaymentStatus, setDraftPaymentStatus] =
@@ -272,6 +283,20 @@ export default function AdminOrdersClient({
                 ]}
               />
             </div>
+
+            {selectedOrderIds.length > 0 && (
+              <AdminButton
+                size="sm"
+                className="h-9 whitespace-nowrap !rounded-[5px]"
+                onClick={() => {
+                  setBulkResult(null);
+                  setBulkModalOpen(true);
+                }}
+              >
+                <Truck className="w-3.5 h-3.5" />
+                Bulk Book ({selectedOrderIds.length})
+              </AdminButton>
+            )}
           </div>
         </div>
       </div>
@@ -288,6 +313,40 @@ export default function AdminOrdersClient({
           <table className="w-full text-xs text-left">
             <thead>
               <tr className="bg-slate-50/80 dark:bg-zinc-950/60 border-b border-slate-200 dark:border-zinc-800 text-slate-500 uppercase font-bold tracking-wider text-[10.5px]">
+                <th className="py-3 px-3 w-9">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all eligible orders for courier booking"
+                    checked={
+                      filteredOrders.some(
+                        (o) =>
+                          !o.courierConsignmentId &&
+                          o.orderStatus !== "cancelled" &&
+                          o.orderStatus !== "delivered"
+                      ) &&
+                      filteredOrders
+                        .filter(
+                          (o) =>
+                            !o.courierConsignmentId &&
+                            o.orderStatus !== "cancelled" &&
+                            o.orderStatus !== "delivered"
+                        )
+                        .every((o) => selectedOrderIds.includes(o._id))
+                    }
+                    onChange={(e) => {
+                      const eligible = filteredOrders
+                        .filter(
+                          (o) =>
+                            !o.courierConsignmentId &&
+                            o.orderStatus !== "cancelled" &&
+                            o.orderStatus !== "delivered"
+                        )
+                        .map((o) => o._id);
+                      setSelectedOrderIds(e.target.checked ? eligible : []);
+                    }}
+                    className="h-3.5 w-3.5 rounded accent-indigo-600"
+                  />
+                </th>
                 <th className="py-3 px-4">Order</th>
                 <th className="py-3 px-4">Customer</th>
                 <th className="py-3 px-4">Items Summary</th>
@@ -312,6 +371,25 @@ export default function AdminOrdersClient({
                     key={ord._id}
                     className="hover:bg-slate-50/70 dark:hover:bg-zinc-800/40 transition-colors"
                   >
+                    <td className="py-3.5 px-3 align-top">
+                      <input
+                        type="checkbox"
+                        disabled={
+                          Boolean(ord.courierConsignmentId) ||
+                          ord.orderStatus === "cancelled" ||
+                          ord.orderStatus === "delivered"
+                        }
+                        checked={selectedOrderIds.includes(ord._id)}
+                        onChange={(e) => {
+                          setSelectedOrderIds((prev) =>
+                            e.target.checked
+                              ? [...prev, ord._id]
+                              : prev.filter((id) => id !== ord._id)
+                          );
+                        }}
+                        className="h-3.5 w-3.5 rounded accent-indigo-600 disabled:opacity-30"
+                      />
+                    </td>
                     {/* 1. Order */}
                     <td className="py-3.5 px-4 align-top">
                       <Link
@@ -866,6 +944,132 @@ export default function AdminOrdersClient({
             </div>
           </div>
         )}
+      </AdminModal>
+
+      {/* Bulk Courier Booking Modal */}
+      <AdminModal
+        open={bulkModalOpen}
+        onClose={() => setBulkModalOpen(false)}
+        title="Bulk Courier Parcel Booking"
+        subtitle={`Book ${selectedOrderIds.length} selected order(s) to Steadfast or Pathao`}
+        footer={
+          <>
+            <AdminButton variant="secondary" onClick={() => setBulkModalOpen(false)}>
+              Close
+            </AdminButton>
+            {bulkResult && bulkResult.failed.length > 0 && (
+              <AdminButton
+                variant="secondary"
+                loading={bulkSubmitting}
+                onClick={async () => {
+                  const retryIds = bulkResult.failed.map((f) => f.orderId);
+                  setBulkSubmitting(true);
+                  try {
+                    const res = await fetch("/api/courier/bulk-book", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ orderIds: retryIds, provider: bulkProvider }),
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || "Retry failed");
+                    setBulkResult((prev) => ({
+                      succeeded: [...(prev?.succeeded || []), ...(data.succeeded || [])],
+                      failed: data.failed || [],
+                    }));
+                    toast.success(`Retried: ${data.succeeded?.length || 0} succeeded`);
+                  } catch (err: any) {
+                    toast.error(err.message || "Retry failed");
+                  } finally {
+                    setBulkSubmitting(false);
+                  }
+                }}
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                Retry Failed ({bulkResult.failed.length})
+              </AdminButton>
+            )}
+            <AdminButton
+              loading={bulkSubmitting}
+              onClick={async () => {
+                setBulkSubmitting(true);
+                try {
+                  const res = await fetch("/api/courier/bulk-book", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      orderIds: selectedOrderIds,
+                      provider: bulkProvider,
+                    }),
+                  });
+                  const data = await res.json();
+                  if (!res.ok) throw new Error(data.error || "Bulk booking failed");
+                  setBulkResult(data);
+                  setSelectedOrderIds([]);
+                  toast.success(
+                    `Booked ${data.succeeded?.length || 0} order(s), ${data.failed?.length || 0} failed`
+                  );
+                } catch (err: any) {
+                  toast.error(err.message || "Bulk booking failed");
+                } finally {
+                  setBulkSubmitting(false);
+                }
+              }}
+            >
+              <Truck className="w-3.5 h-3.5" />
+              Confirm Bulk Booking
+            </AdminButton>
+          </>
+        }
+      >
+        <div className="space-y-4 text-xs">
+          <div>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+              Courier Provider
+            </label>
+            <ModernSelect
+              value={bulkProvider}
+              onChange={(v) => setBulkProvider(v as "steadfast" | "pathao")}
+              options={[
+                { value: "steadfast", label: "Steadfast Courier" },
+                { value: "pathao", label: "Pathao Courier" },
+              ]}
+            />
+          </div>
+
+          {bulkResult && (
+            <div className="space-y-2.5 pt-1">
+              {bulkResult.succeeded.length > 0 && (
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-3 space-y-1 dark:border-emerald-900/50 dark:bg-emerald-950/20">
+                  <p className="font-bold text-emerald-800 dark:text-emerald-300">
+                    Succeeded ({bulkResult.succeeded.length})
+                  </p>
+                  <div className="max-h-32 overflow-y-auto space-y-1 font-mono text-[11px]">
+                    {bulkResult.succeeded.map((s) => (
+                      <div key={s.orderId} className="flex justify-between">
+                        <span>#{s.orderNumber}</span>
+                        <span>CID: {s.consignmentId}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {bulkResult.failed.length > 0 && (
+                <div className="rounded-lg border border-rose-200 bg-rose-50/70 p-3 space-y-1 dark:border-rose-900/50 dark:bg-rose-950/20">
+                  <p className="font-bold text-rose-800 dark:text-rose-300">
+                    Failed ({bulkResult.failed.length})
+                  </p>
+                  <div className="max-h-32 overflow-y-auto space-y-1 text-[11px] text-rose-700 dark:text-rose-300">
+                    {bulkResult.failed.map((f) => (
+                      <div key={f.orderId}>
+                        <span className="font-mono">{f.orderId.slice(-6)}</span>: {f.error}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
       </AdminModal>
     </div>
   );

@@ -5,6 +5,7 @@ import connectToDatabase from "@/lib/db";
 import Product from "@/models/Product";
 import { slugify } from "@/lib/utils";
 import { CreateProductInputSchema } from "@/lib/validations/product";
+import { persistDataUriImagesInProductPayload } from "@/lib/cloudinary";
 
 export async function GET(req: Request) {
   try {
@@ -124,7 +125,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const data = parsed.data;
+    const data = await persistDataUriImagesInProductPayload({ ...parsed.data });
 
     const baseSlug = slugify(data.title);
     let uniqueSlug = baseSlug;
@@ -147,8 +148,9 @@ export async function POST(req: Request) {
       tags: Array.isArray(data.tags) ? data.tags : (data.tags || "").split(",").map((t: string) => t.trim()).filter(Boolean),
     });
 
-    return NextResponse.json(newProduct, { status: 201 });
+    return NextResponse.json(newProduct.toObject(), { status: 201 });
   } catch (error: any) {
+    console.error("[POST /api/products]", error);
     return NextResponse.json(
       { error: error.message || "Failed to create product" },
       { status: 500 }

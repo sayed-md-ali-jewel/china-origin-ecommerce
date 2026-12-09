@@ -53,7 +53,7 @@ export function PublishConfirmSheet({
             <div className="flex flex-col sm:flex-row items-center justify-center gap-2 pt-2">
               {productSlug && (
                 <Link
-                  href={`/product/${productSlug}`}
+                  href={`/products/${productSlug}`}
                   className="inline-flex h-10 w-full sm:w-auto items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />

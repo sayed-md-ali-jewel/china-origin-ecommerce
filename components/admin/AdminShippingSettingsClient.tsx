@@ -1,13 +1,15 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Loader2, Plus, Save, Trash2, Truck } from "lucide-react";
+import { Loader2, Plus, Save, Trash2, Truck, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { BD_DISTRICT_AREAS } from "@/lib/bdLocations";
 import {
   DEFAULT_SHIPPING_CONFIG,
   IShippingConfig,
 } from "@/lib/shipping";
+import { ModernSelect } from "@/components/ui/ModernSelect";
+import { AdminButton, AdminEmptyState } from "./ui/AdminUI";
 
 const ALL_DISTRICTS = Object.keys(BD_DISTRICT_AREAS);
 
@@ -22,15 +24,19 @@ export default function AdminShippingSettingsClient() {
     fetch("/api/shipping-settings")
       .then((r) => r.json())
       .then((data) => {
+        const overrides = Array.isArray(data?.districtOverrides)
+          ? data.districtOverrides
+          : [];
         setConfig({
           insideDhakaFee: Number(data?.insideDhakaFee ?? 60),
           outsideDhakaFee: Number(data?.outsideDhakaFee ?? 120),
           expressFee: Number(data?.expressFee ?? 150),
           freeShippingThreshold: Number(data?.freeShippingThreshold ?? 2500),
-          districtOverrides: Array.isArray(data?.districtOverrides)
-            ? data.districtOverrides
-            : [],
+          districtOverrides: overrides,
         });
+        const used = new Set(overrides.map((o: any) => o.district));
+        const firstAvailable = ALL_DISTRICTS.find((d) => !used.has(d));
+        if (firstAvailable) setNewDistrict(firstAvailable);
       })
       .catch(() => toast.error("Failed to load shipping settings"))
       .finally(() => setLoading(false));
@@ -56,18 +62,22 @@ export default function AdminShippingSettingsClient() {
     }
   };
 
+  const addedDistricts = new Set(config.districtOverrides.map((o) => o.district));
+
   const handleAddOverride = () => {
     const feeNum = Math.max(0, Math.round(Number(newFee) || 0));
-    if (!newDistrict) return;
-    setConfig((prev) => {
-      const filtered = prev.districtOverrides.filter(
-        (o) => o.district !== newDistrict
-      );
-      return {
-        ...prev,
-        districtOverrides: [...filtered, { district: newDistrict, fee: feeNum }],
-      };
-    });
+    if (!newDistrict || addedDistricts.has(newDistrict)) return;
+    const nextOverrides = [
+      ...config.districtOverrides,
+      { district: newDistrict, fee: feeNum },
+    ];
+    setConfig((prev) => ({
+      ...prev,
+      districtOverrides: nextOverrides,
+    }));
+    const used = new Set(nextOverrides.map((o) => o.district));
+    const nextAvailable = ALL_DISTRICTS.find((d) => !used.has(d));
+    if (nextAvailable) setNewDistrict(nextAvailable);
   };
 
   const handleRemoveOverride = (district: string) => {
@@ -81,30 +91,41 @@ export default function AdminShippingSettingsClient() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20 text-sm text-zinc-500">
-        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+      <div className="flex items-center justify-center py-20 text-xs text-slate-500">
+        <Loader2 className="mr-2 h-4 w-4 animate-spin text-indigo-600" />
         Loading shipping configuration...
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSave} className="space-y-6 max-w-4xl">
+    <form onSubmit={handleSave} className="w-full space-y-5">
       {/* Base Delivery Rates */}
-      <div className="rounded-xl border border-zinc-200 bg-white p-6 space-y-5 dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="flex items-center gap-2 border-b border-zinc-100 pb-3 dark:border-zinc-800">
-          <Truck className="h-4 w-4 text-amber-600" />
-          <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-900 dark:text-white">
-            Standard &amp; Express Shipping Rates (BDT)
-          </h2>
+      <div className="rounded-[10px] border border-[#E8EAEF] bg-white p-6 space-y-5 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3.5 dark:border-zinc-800">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400">
+            <Truck className="h-4 w-4" />
+          </div>
+          <div>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+              Standard &amp; Express Shipping Rates (BDT)
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-zinc-400">
+              Base delivery fees applied dynamically at checkout and order creation.
+            </p>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-              Inside Dhaka Standard Fee (৳)
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
+          <div className="relative rounded-[5px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus-within:border-indigo-600 transition-colors">
+            <label
+              htmlFor="inside-dhaka-fee"
+              className="absolute -top-2 left-2.5 bg-white dark:bg-zinc-900 px-1 !text-[11px] font-semibold !text-slate-500"
+            >
+              Inside Dhaka Standard (৳)
             </label>
             <input
+              id="inside-dhaka-fee"
               type="number"
               min={0}
               value={config.insideDhakaFee}
@@ -114,15 +135,19 @@ export default function AdminShippingSettingsClient() {
                   insideDhakaFee: Math.max(0, Number(e.target.value) || 0),
                 }))
               }
-              className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+              className="h-11 w-full !bg-transparent !border-0 !ring-0 px-3 text-[13px] font-semibold tabular-nums text-slate-900 dark:text-zinc-100 focus:!outline-none"
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-              Outside Dhaka Default Fee (৳)
+          <div className="relative rounded-[5px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus-within:border-indigo-600 transition-colors">
+            <label
+              htmlFor="outside-dhaka-fee"
+              className="absolute -top-2 left-2.5 bg-white dark:bg-zinc-900 px-1 !text-[11px] font-semibold !text-slate-500"
+            >
+              Outside Dhaka Default (৳)
             </label>
             <input
+              id="outside-dhaka-fee"
               type="number"
               min={0}
               value={config.outsideDhakaFee}
@@ -132,15 +157,19 @@ export default function AdminShippingSettingsClient() {
                   outsideDhakaFee: Math.max(0, Number(e.target.value) || 0),
                 }))
               }
-              className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+              className="h-11 w-full !bg-transparent !border-0 !ring-0 px-3 text-[13px] font-semibold tabular-nums text-slate-900 dark:text-zinc-100 focus:!outline-none"
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-              Priority Express Delivery Fee (৳)
+          <div className="relative rounded-[5px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus-within:border-indigo-600 transition-colors">
+            <label
+              htmlFor="express-fee"
+              className="absolute -top-2 left-2.5 bg-white dark:bg-zinc-900 px-1 !text-[11px] font-semibold !text-slate-500"
+            >
+              Priority Express Fee (৳)
             </label>
             <input
+              id="express-fee"
               type="number"
               min={0}
               value={config.expressFee}
@@ -150,15 +179,19 @@ export default function AdminShippingSettingsClient() {
                   expressFee: Math.max(0, Number(e.target.value) || 0),
                 }))
               }
-              className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+              className="h-11 w-full !bg-transparent !border-0 !ring-0 px-3 text-[13px] font-semibold tabular-nums text-slate-900 dark:text-zinc-100 focus:!outline-none"
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-              Free Standard Shipping Threshold (৳, 0 = disabled)
+          <div className="relative rounded-[5px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus-within:border-indigo-600 transition-colors">
+            <label
+              htmlFor="free-threshold"
+              className="absolute -top-2 left-2.5 bg-white dark:bg-zinc-900 px-1 !text-[11px] font-semibold !text-slate-500"
+            >
+              Free Shipping Threshold (৳, 0 = off)
             </label>
             <input
+              id="free-threshold"
               type="number"
               min={0}
               value={config.freeShippingThreshold}
@@ -168,76 +201,107 @@ export default function AdminShippingSettingsClient() {
                   freeShippingThreshold: Math.max(0, Number(e.target.value) || 0),
                 }))
               }
-              className="h-10 w-full rounded-lg border border-zinc-300 bg-white px-3 text-sm dark:border-zinc-700 dark:bg-zinc-950"
+              className="h-11 w-full !bg-transparent !border-0 !ring-0 px-3 text-[13px] font-semibold tabular-nums text-slate-900 dark:text-zinc-100 focus:!outline-none"
             />
           </div>
         </div>
       </div>
 
       {/* Per-District Custom Overrides */}
-      <div className="rounded-xl border border-zinc-200 bg-white p-6 space-y-4 dark:border-zinc-800 dark:bg-zinc-900">
-        <div>
-          <h2 className="text-sm font-bold uppercase tracking-wider text-zinc-900 dark:text-white">
-            Per-District Custom Rates (Optional)
-          </h2>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            Override the default rate for specific districts (e.g. Gazipur, Narayanganj, Chattogram).
-          </p>
+      <div className="rounded-[10px] border border-[#E8EAEF] bg-white p-6 space-y-5 dark:border-zinc-800 dark:bg-zinc-900">
+        <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3.5 dark:border-zinc-800">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400">
+            <MapPin className="h-4 w-4" />
+          </div>
+          <div>
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+              Per-District Custom Rates (Optional)
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-zinc-400">
+              Override the default rate for specific districts (e.g. Gazipur, Narayanganj, Chattogram).
+            </p>
+          </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-2.5">
-          <select
-            value={newDistrict}
-            onChange={(e) => setNewDistrict(e.target.value)}
-            className="h-10 flex-1 rounded-lg border border-zinc-300 bg-white px-3 text-sm dark:border-zinc-700 dark:bg-zinc-950"
-          >
-            {ALL_DISTRICTS.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </select>
-          <input
-            type="number"
-            min={0}
-            value={newFee}
-            onChange={(e) => setNewFee(e.target.value)}
-            placeholder="Fee (৳)"
-            className="h-10 w-full sm:w-32 rounded-lg border border-zinc-300 bg-white px-3 text-sm dark:border-zinc-700 dark:bg-zinc-950"
-          />
-          <button
+        <div className="flex flex-wrap items-center gap-2.5 pt-1">
+          <div className="relative w-full sm:w-60">
+            <span className="pointer-events-none absolute -top-2 left-2.5 z-10 bg-white dark:bg-zinc-900 px-1 !text-[11px] font-semibold !text-slate-500">
+              Select District
+            </span>
+            <ModernSelect
+              value={newDistrict}
+              onChange={setNewDistrict}
+              ariaLabel="Select district for custom shipping fee"
+              className="w-full"
+              triggerClassName="w-full h-10 !rounded-[5px] border-slate-200 dark:border-zinc-700"
+              options={ALL_DISTRICTS.map((d) => {
+                const isAdded = addedDistricts.has(d);
+                return {
+                  value: d,
+                  label: isAdded ? `${d} (Added)` : d,
+                  disabled: isAdded,
+                };
+              })}
+            />
+          </div>
+
+          <div className="relative w-32 rounded-[5px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus-within:border-indigo-600 transition-colors">
+            <label
+              htmlFor="override-fee"
+              className="absolute -top-2 left-2.5 bg-white dark:bg-zinc-900 px-1 !text-[11px] font-semibold !text-slate-500"
+            >
+              Custom Fee (৳)
+            </label>
+            <input
+              id="override-fee"
+              type="number"
+              min={0}
+              value={newFee}
+              onChange={(e) => setNewFee(e.target.value)}
+              placeholder="80"
+              className="h-10 w-full !bg-transparent !border-0 !ring-0 px-3 text-[13px] font-semibold tabular-nums text-slate-900 dark:text-zinc-100 focus:!outline-none"
+            />
+          </div>
+
+          <AdminButton
             type="button"
+            variant="primary"
+            disabled={!newDistrict || addedDistricts.has(newDistrict)}
             onClick={handleAddOverride}
-            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-zinc-900 bg-zinc-900 px-4 text-xs font-semibold text-white hover:bg-zinc-800 dark:border-amber-500 dark:bg-amber-500 dark:text-zinc-950"
+            className="h-10 px-4 !rounded-[5px] whitespace-nowrap shadow-xs"
           >
             <Plus className="h-3.5 w-3.5" />
             Add / Update
-          </button>
+          </AdminButton>
         </div>
 
-        {config.districtOverrides.length > 0 && (
-          <div className="divide-y divide-zinc-100 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+        {config.districtOverrides.length === 0 ? (
+          <AdminEmptyState
+            icon={<MapPin className="h-5 w-5" />}
+            title="No per-district overrides configured"
+            description="All districts currently use the Inside Dhaka / Outside Dhaka default fees above."
+          />
+        ) : (
+          <div className="flex flex-wrap gap-2">
             {config.districtOverrides.map((ov) => (
               <div
                 key={ov.district}
-                className="flex items-center justify-between px-4 py-2.5 text-sm"
+                className="inline-flex items-center gap-2.5 rounded-[6px] border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-xs hover:border-indigo-300 dark:border-zinc-800 dark:bg-zinc-950/60 transition-colors"
               >
-                <span className="font-medium text-zinc-900 dark:text-white">
+                <span className="font-semibold text-slate-800 dark:text-zinc-100">
                   {ov.district}
                 </span>
-                <div className="flex items-center gap-3">
-                  <span className="font-semibold tabular-nums text-zinc-700 dark:text-zinc-300">
-                    ৳{ov.fee}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveOverride(ov.district)}
-                    className="rounded p-1 text-zinc-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
-                    title="Remove override"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
+                <span className="rounded bg-indigo-50 px-1.5 py-0.5 font-mono text-[11px] font-bold text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400 tabular-nums">
+                  ৳{ov.fee}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleRemoveOverride(ov.district)}
+                  className="rounded p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 transition-colors"
+                  title="Remove override"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
               </div>
             ))}
           </div>
@@ -245,14 +309,14 @@ export default function AdminShippingSettingsClient() {
       </div>
 
       <div className="flex justify-end">
-        <button
+        <AdminButton
           type="submit"
-          disabled={saving}
-          className="inline-flex items-center gap-2 rounded-lg bg-zinc-950 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-zinc-800 disabled:opacity-60 dark:bg-amber-500 dark:text-zinc-950"
+          loading={saving}
+          className="h-10 px-6 !rounded-[5px]"
         >
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+          <Save className="h-4 w-4" />
           Save Shipping Rates
-        </button>
+        </AdminButton>
       </div>
     </form>
   );

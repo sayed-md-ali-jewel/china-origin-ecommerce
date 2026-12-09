@@ -6,6 +6,7 @@ import connectToDatabase from "@/lib/db";
 import Product from "@/models/Product";
 import { slugify } from "@/lib/utils";
 import { UpdateProductInputSchema } from "@/lib/validations/product";
+import { persistDataUriImagesInProductPayload } from "@/lib/cloudinary";
 
 interface Params {
   params: { id: string };
@@ -55,7 +56,7 @@ export async function PUT(req: Request, { params }: Params) {
       );
     }
 
-    const data = parsed.data;
+    const data = await persistDataUriImagesInProductPayload({ ...parsed.data });
 
     const product = await Product.findById(params.id);
     if (!product) {
@@ -85,8 +86,9 @@ export async function PUT(req: Request, { params }: Params) {
     Object.assign(product, updatePayload);
     await product.save();
 
-    return NextResponse.json(product);
+    return NextResponse.json(product.toObject());
   } catch (error: any) {
+    console.error("[PUT /api/products/[id]]", error);
     return NextResponse.json(
       { error: error.message || "Failed to update product" },
       { status: 500 }

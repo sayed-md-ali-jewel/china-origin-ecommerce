@@ -2,15 +2,13 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { canManageInventory, isStaffRole } from "@/lib/rbac";
-import connectToDatabase from "@/lib/db";
-import CourierConfig from "@/models/CourierConfig";
 import AuditLog from "@/models/AuditLog";
+import {
+  getMaskedCourierConfigs,
+  saveProviderConfig,
+} from "@/lib/courier/config.service";
 
-function maskSecret(val?: string) {
-  if (!val) return "";
-  if (val.length <= 6) return "••••••";
-  return `${val.slice(0, 3)}••••••${val.slice(-3)}`;
-}
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
@@ -18,29 +16,8 @@ export async function GET() {
     if (!session?.user || !isStaffRole((session.user as any).role)) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
-
-    await connectToDatabase();
-    const doc = await CourierConfig.findOne({}).lean();
-
-    return NextResponse.json({
-      steadfast: {
-        enabled: doc?.steadfast?.enabled || false,
-        apiKey: doc?.steadfast?.apiKey || "",
-        secretKeyMasked: maskSecret(doc?.steadfast?.secretKey),
-        hasSecret: Boolean(doc?.steadfast?.secretKey),
-        baseUrl: doc?.steadfast?.baseUrl || "https://portal.packzy.com/api/v1",
-      },
-      pathao: {
-        enabled: doc?.pathao?.enabled || false,
-        sandbox: doc?.pathao?.sandbox ?? true,
-        clientId: doc?.pathao?.clientId || "",
-        clientSecretMasked: maskSecret(doc?.pathao?.clientSecret),
-        hasSecret: Boolean(doc?.pathao?.clientSecret),
-        username: doc?.pathao?.username || "",
-        hasPassword: Boolean(doc?.pathao?.password),
-        storeId: doc?.pathao?.storeId || "",
-      },
-    });
+    const configs = await getMaskedCourierConfigs();
+    return NextResponse.json(configs);
   } catch (error: any) {
     return NextResponse.json(
       { error: error.message || "Failed to load courier config" },
@@ -60,44 +37,50 @@ export async function PUT(req: Request) {
       );
     }
 
-    await connectToDatabase();
     const body = await req.json();
 
-    let doc = await CourierConfig.findOne({});
-    if (!doc) {
-      doc = new CourierConfig({});
-    }
-
     if (body.steadfast) {
-      doc.steadfast.enabled = Boolean(body.steadfast.enabled);
-      if (body.steadfast.apiKey !== undefined) doc.steadfast.apiKey = body.steadfast.apiKey;
-      if (body.steadfast.secretKey) doc.steadfast.secretKey = body.steadfast.secretKey;
-      if (body.steadfast.baseUrl) doc.steadfast.baseUrl = body.steadfast.baseUrl;
+      await saveProviderConfig("steadfast", {
+        isActive: Boolean(body.steadfast.enabled ?? body.steadfast.isActive),
+        apiUrl: body.steadfast.baseUrl || body.steadfast.apiUrl,
+        autoBooking: body.steadfast.autoBooking,
+        autoStatusSync: body.steadfast.autoStatusSync,
+        credentials: {
+          apiKey: body.steadfast.apiKey,
+          secretKey: body.steadfast.secretKey,
+        },
+      });
     }
 
     if (body.pathao) {
-      doc.pathao.enabled = Boolean(body.pathao.enabled);
-      if (body.pathao.sandbox !== undefined) doc.pathao.sandbox = Boolean(body.pathao.sandbox);
-      if (body.pathao.clientId !== undefined) doc.pathao.clientId = body.pathao.clientId;
-      if (body.pathao.clientSecret) doc.pathao.clientSecret = body.pathao.clientSecret;
-      if (body.pathao.username !== undefined) doc.pathao.username = body.pathao.username;
-      if (body.pathao.password) doc.pathao.password = body.pathao.password;
-      if (body.pathao.storeId !== undefined) doc.pathao.storeId = body.pathao.storeId;
+      await saveProviderConfig("pathao", {
+        isActive: Boolean(body.pathao.enabled ?? body.pathao.isActive),
+        sandbox: body.pathao.sandbox,
+        apiUrl: body.pathao.baseUrl || body.pathao.apiUrl,
+        storeId: body.pathao.storeId,
+        autoBooking: body.pathao.autoBooking,
+        autoStatusSync: body.pathao.autoStatusSync,
+        credentials: {
+          clientId: body.pathao.clientId,
+          clientSecret: body.pathao.clientSecret,
+          username: body.pathao.username,
+          password: body.pathao.password,
+        },
+      });
     }
-
-    await doc.save();
 
     await AuditLog.create({
       action: "UPDATE_COURIER_CONFIG",
       module: "system",
-      entityId: doc._id.toString(),
-      summary: "Updated Steadfast / Pathao Courier API credentials",
+      entityId: "courier-config",
+      summary: "Updated Steadfast / Pathao encrypted courier credentials",
       actorId: actor.id,
       actorName: actor.name || actor.email,
       actorRole: actor.role,
     });
 
-    return NextResponse.json({ success: true });
+    const configs = await getMaskedCourierConfigs();
+    return NextResponse.json({ success: true, configs });
   } catch (error: any) {
     return NextResponse.json(
       { error: error.message || "Failed to update courier config" },

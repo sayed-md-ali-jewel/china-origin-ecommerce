@@ -4,13 +4,14 @@ import { authOptions } from "@/lib/auth";
 import { canProcessSales } from "@/lib/rbac";
 import connectToDatabase from "@/lib/db";
 import Order from "@/models/Order";
+import CourierShipment from "@/models/CourierShipment";
 import AuditLog from "@/models/AuditLog";
 import {
-  createSteadfastParcel,
-  getSteadfastStatus,
-  createPathaoParcel,
-  getPathaoStatus,
-} from "@/lib/courier";
+  bookSingleShipment,
+  refreshShipmentStatus,
+} from "@/lib/courier/courier.factory";
+import { steadfastService } from "@/lib/courier/providers/steadfast.service";
+import { pathaoService } from "@/lib/courier/providers/pathao.service";
 
 export async function POST(req: Request) {
   try {
@@ -20,8 +21,27 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
-    await connectToDatabase();
-    const { orderId, provider, recipientCity, recipientZone, itemWeight } = await req.json();
+    const body = await req.json();
+    const {
+      orderId,
+      provider,
+      storeId,
+      recipientName,
+      recipientPhone,
+      recipientAddress,
+      recipientCity,
+      recipientZone,
+      recipientArea,
+      cityName,
+      zoneName,
+      areaName,
+      codAmount,
+      itemWeight,
+      weight,
+      note,
+      itemDescription,
+      allowReplacement,
+    } = body;
 
     if (!orderId || !["steadfast", "pathao"].includes(provider)) {
       return NextResponse.json(
@@ -30,69 +50,31 @@ export async function POST(req: Request) {
       );
     }
 
-    const order = await Order.findById(orderId);
-    if (!order) {
-      return NextResponse.json({ error: "Order not found" }, { status: 404 });
-    }
-
-    const addressStr = [
-      order.shippingAddress?.street,
-      order.shippingAddress?.city,
-      order.shippingAddress?.state,
-      order.shippingAddress?.postalCode,
-    ]
-      .filter(Boolean)
-      .join(", ");
-
-    const codAmount =
-      order.paymentStatus === "paid"
-        ? 0
-        : order.dueBalance && order.dueBalance > 0
-        ? order.dueBalance
-        : order.totalPrice;
-
-    const totalQty = (order.items || []).reduce(
-      (s: number, it: any) => s + (it.quantity || it.qty || 1),
-      0
-    );
-
-    const result =
-      provider === "steadfast"
-        ? await createSteadfastParcel({
-            invoice: order.invoiceNumber || order.orderNumber,
-            recipientName: order.customerName || "Customer",
-            recipientPhone: order.customerPhone || "01700000000",
-            recipientAddress: addressStr || "Dhaka, Bangladesh",
-            codAmount,
-            note: order.notes || "",
-          })
-        : await createPathaoParcel({
-            merchantOrderId: order.orderNumber,
-            recipientName: order.customerName || "Customer",
-            recipientPhone: order.customerPhone || "01700000000",
-            recipientAddress: addressStr || "Dhaka, Bangladesh",
-            recipientCity: recipientCity ? Number(recipientCity) : 1,
-            recipientZone: recipientZone ? Number(recipientZone) : 1,
-            amountToCollect: codAmount,
-            itemQuantity: totalQty || 1,
-            itemWeight: itemWeight ? Number(itemWeight) : 0.5,
-            itemDescription: (order.items || []).map((i: any) => i.title).join(", ").slice(0, 120),
-          });
-
-    (order as any).courierProvider = provider;
-    (order as any).courierConsignmentId = result.consignmentId;
-    (order as any).courierTrackingCode = result.trackingCode;
-    (order as any).courierStatus = result.status;
-    if (order.orderStatus === "pending" || order.orderStatus === "processing") {
-      order.orderStatus = "shipped";
-    }
-    await order.save();
+    const { shipment, order } = await bookSingleShipment({
+      orderId,
+      provider,
+      storeId,
+      recipientName,
+      recipientPhone,
+      recipientAddress,
+      recipientCity: recipientCity ? Number(recipientCity) : undefined,
+      recipientZone: recipientZone ? Number(recipientZone) : undefined,
+      recipientArea: recipientArea ? Number(recipientArea) : undefined,
+      cityName,
+      zoneName,
+      areaName,
+      codAmount: typeof codAmount === "number" ? codAmount : undefined,
+      weight: Number(weight || itemWeight || 0.5),
+      note,
+      itemDescription,
+      allowReplacement: Boolean(allowReplacement),
+    });
 
     await AuditLog.create({
       action: "COURIER_DISPATCH",
       module: "sales",
       entityId: order._id.toString(),
-      summary: `Dispatched #${order.orderNumber} via ${provider.toUpperCase()} (CID: ${result.consignmentId})`,
+      summary: `Dispatched #${order.orderNumber} via ${provider.toUpperCase()} (CID: ${shipment.consignmentId})`,
       actorId: actor.id,
       actorName: actor.name || actor.email,
       actorRole: actor.role,
@@ -100,15 +82,15 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       order,
-      consignmentId: result.consignmentId,
-      trackingCode: result.trackingCode,
-      status: result.status,
+      shipment,
+      consignmentId: shipment.consignmentId,
+      trackingCode: shipment.trackingCode,
+      status: shipment.courierStatus,
     });
   } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message || "Failed to dispatch parcel to courier" },
-      { status: 500 }
-    );
+    const msg = error?.message || "Failed to dispatch parcel to courier";
+    const status = msg.includes("already has an active") ? 409 : 500;
+    return NextResponse.json({ error: msg }, { status });
   }
 }
 
@@ -123,35 +105,40 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const orderId = searchParams.get("orderId");
     if (!orderId) {
-      return NextResponse.json({ error: "orderId is required" }, { status: 400 });
+      return NextResponse.json({ error: "orderId required" }, { status: 400 });
+    }
+
+    const shipment = await CourierShipment.findOne({ orderId }).sort({ createdAt: -1 });
+    if (shipment) {
+      const updated = await refreshShipmentStatus(String(shipment._id));
+      const order = await Order.findById(orderId);
+      return NextResponse.json({
+        courierStatus: updated.courierStatus,
+        normalizedStatus: updated.currentStatus,
+        shipment: updated,
+        order,
+      });
     }
 
     const order = await Order.findById(orderId);
-    if (!order || !(order as any).courierConsignmentId || !(order as any).courierProvider) {
-      return NextResponse.json(
-        { error: "Order has not been dispatched to a courier yet" },
-        { status: 404 }
-      );
+    if (!order || !(order as any).courierConsignmentId) {
+      return NextResponse.json({ error: "No courier consignment found" }, { status: 404 });
     }
 
     const provider = (order as any).courierProvider;
     const cid = (order as any).courierConsignmentId;
-
     const status =
       provider === "steadfast"
-        ? await getSteadfastStatus(cid)
-        : await getPathaoStatus(cid);
+        ? (await steadfastService.getStatusByConsignmentId(cid)).deliveryStatus
+        : (await pathaoService.getOrderInfo(cid)).orderStatus;
 
     (order as any).courierStatus = status;
-    if (status.toLowerCase().includes("delivered")) {
-      order.orderStatus = "delivered";
-    }
     await order.save();
 
-    return NextResponse.json({ status, order });
+    return NextResponse.json({ courierStatus: status, order });
   } catch (error: any) {
     return NextResponse.json(
-      { error: error.message || "Failed to refresh courier status" },
+      { error: error.message || "Failed to sync courier status" },
       { status: 500 }
     );
   }

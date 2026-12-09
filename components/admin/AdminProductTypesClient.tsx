@@ -14,6 +14,7 @@ import {
   Tags,
   Loader2,
   X,
+  Wand2,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -212,76 +213,75 @@ export default function AdminProductTypesClient({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2">
           {filtered.map((t, index) => (
             <div
               key={t._id}
-              className={`bg-white dark:bg-zinc-900 rounded-[5px] border border-[#E8EAEF] dark:border-zinc-800 px-3 py-2.5 flex items-center justify-between gap-2.5 transition hover:border-indigo-200 dark:hover:border-zinc-700 ${
+              className={`bg-white dark:bg-zinc-900 rounded-[5px] border border-[#E8EAEF] dark:border-zinc-800 px-2.5 py-2 flex items-center justify-between gap-2 transition hover:border-indigo-200 dark:hover:border-zinc-700 ${
                 t.isActive === false ? "opacity-60" : ""
               }`}
             >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-7 h-7 rounded-[5px] bg-[#FAFBFD] dark:bg-zinc-800 border border-[#E8EAEF] dark:border-zinc-700 text-[11px] font-bold text-slate-500 dark:text-zinc-300 flex items-center justify-center shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-6 h-6 rounded-[4px] bg-[#FAFBFD] dark:bg-zinc-800 border border-[#E8EAEF] dark:border-zinc-700 text-[10px] font-bold text-slate-500 dark:text-zinc-300 flex items-center justify-center shrink-0">
                   {t.order || index + 1}
                 </span>
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <h3 className="text-[13px] font-semibold text-slate-900 dark:text-white truncate leading-tight">
+                  <div className="flex items-center gap-1 flex-wrap">
+                    <h3 className="text-[12px] font-semibold text-slate-900 dark:text-white truncate leading-tight">
                       {t.name}
                     </h3>
-                    <span className="px-1.5 py-0.5 rounded-[5px] bg-indigo-50/80 text-indigo-700 border border-indigo-200/80 text-[9px] font-semibold uppercase leading-none">
-                      {t.category === "all" ? "All Depts" : t.category}
+                    <span className="px-1 py-0.5 rounded-[4px] bg-indigo-50/80 text-indigo-700 border border-indigo-200/80 text-[8.5px] font-semibold uppercase leading-none">
+                      {t.category === "all" ? "All" : t.category}
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[5px] text-[9px] font-semibold border leading-none ${
+                      className={`inline-flex items-center gap-1 px-1 py-0.5 rounded-[4px] text-[8.5px] font-semibold border leading-none ${
                         t.isActive !== false
                           ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                           : "bg-slate-100 text-slate-500 border-slate-200"
                       }`}
                     >
                       <span
-                        className={`w-1.5 h-1.5 rounded-full ${
+                        className={`w-1 h-1 rounded-full ${
                           t.isActive !== false ? "bg-emerald-500" : "bg-slate-400"
                         }`}
                       />
                       {t.isActive !== false ? "Active" : "Hidden"}
                     </span>
                   </div>
-                  <p className="text-[11px] font-mono text-slate-400 truncate mt-0.5 leading-tight">
+                  <p className="text-[10.5px] font-mono text-slate-400 truncate mt-0.5 leading-tight">
                     /{t.slug}
-                    {t.description ? ` · ${t.description}` : ""}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1 shrink-0">
+              <div className="flex items-center gap-0.5 shrink-0">
                 <AdminIconButton
                   title={t.isActive !== false ? "Disable" : "Enable"}
-                  className="!rounded-[5px] !h-7 !w-7"
+                  className="!rounded-[4px] !h-6 !w-6"
                   tone={t.isActive !== false ? "success" : "neutral"}
                   onClick={() => toggleActive(t)}
                 >
                   {t.isActive !== false ? (
-                    <Eye className="w-3.5 h-3.5" />
+                    <Eye className="w-3 h-3" />
                   ) : (
-                    <EyeOff className="w-3.5 h-3.5" />
+                    <EyeOff className="w-3 h-3" />
                   )}
                 </AdminIconButton>
                 <AdminIconButton
                   title="Edit"
-                  className="!rounded-[5px] !h-7 !w-7"
+                  className="!rounded-[4px] !h-6 !w-6"
                   tone="primary"
                   onClick={() => openEditModal(t)}
                 >
-                  <Pencil className="w-3.5 h-3.5" />
+                  <Pencil className="w-3 h-3" />
                 </AdminIconButton>
                 <AdminIconButton
                   title="Delete"
-                  className="!rounded-[5px] !h-7 !w-7"
+                  className="!rounded-[4px] !h-6 !w-6"
                   tone="danger"
                   onClick={() => handleDelete(t)}
                 >
-                  <Trash2 className="w-3.5 h-3.5" />
+                  <Trash2 className="w-3 h-3" />
                 </AdminIconButton>
               </div>
             </div>
@@ -382,7 +382,7 @@ export default function AdminProductTypesClient({
                     />
                   </div>
 
-                  <div className="relative rounded-[5px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus-within:border-blue-600 transition-colors">
+                  <div className="relative flex items-center rounded-[5px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus-within:border-blue-600 transition-colors">
                     <label className="absolute -top-2 left-2.5 bg-white dark:bg-zinc-900 px-1 !text-[11px] font-semibold !text-slate-500">
                       Slug (Auto if empty)
                     </label>
@@ -391,8 +391,25 @@ export default function AdminProductTypesClient({
                       value={form.slug}
                       onChange={(e) => setForm((p) => ({ ...p, slug: e.target.value }))}
                       placeholder="polo-shirts"
-                      className="w-full h-11 px-3 !bg-transparent !border-0 !ring-0 text-[13px] font-mono text-slate-800 dark:text-zinc-100 focus:!outline-none"
+                      className="w-full h-11 pl-3 pr-10 !bg-transparent !border-0 !ring-0 text-[13px] font-mono text-slate-800 dark:text-zinc-100 focus:!outline-none"
                     />
+                    <button
+                      type="button"
+                      disabled={!form.name.trim()}
+                      onClick={() => {
+                        const generated = form.name
+                          .toLowerCase()
+                          .trim()
+                          .replace(/[^a-z0-9]+/g, "-")
+                          .replace(/^-|-$/g, "");
+                        setForm((p) => ({ ...p, slug: generated }));
+                      }}
+                      title="Generate slug from Type Name"
+                      aria-label="Generate slug from Type Name"
+                      className="mr-1.5 inline-flex h-7 w-7 items-center justify-center rounded-[4px] border border-slate-200 bg-slate-50 text-indigo-600 hover:bg-indigo-50 hover:border-indigo-200 disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-indigo-400 transition-colors shrink-0"
+                    >
+                      <Wand2 className="h-3.5 w-3.5" />
+                    </button>
                   </div>
 
                   <div className="relative w-full">

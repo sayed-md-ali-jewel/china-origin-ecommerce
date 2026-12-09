@@ -198,7 +198,7 @@ export function TierLadder({
 
                     <td className="px-3 py-2.5">
                       <div className="flex items-center gap-2">
-                        <div className="relative">
+                        <div className="relative rounded-[5px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus-within:border-indigo-600 transition-colors">
                           <input
                             type="number"
                             min={1}
@@ -211,7 +211,7 @@ export function TierLadder({
                               )
                             }
                             aria-label={`Tier ${row.tierNumber} minimum quantity`}
-                            className="h-9 w-20 rounded-lg border border-neutral-200 bg-white pl-2.5 pr-7 text-xs font-semibold tabular-nums focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+                            className="h-8 w-20 !bg-transparent !border-0 !ring-0 pl-2.5 pr-7 text-xs font-semibold tabular-nums focus:!outline-none dark:text-zinc-100"
                           />
                           <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-neutral-400">
                             pcs
@@ -225,7 +225,7 @@ export function TierLadder({
 
                     <td className="px-3 py-2.5">
                       {discountMode === "percent" ? (
-                        <div className="relative inline-block">
+                        <div className="relative inline-block rounded-[5px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus-within:border-indigo-600 transition-colors">
                           <input
                             type="number"
                             min={0}
@@ -240,14 +240,14 @@ export function TierLadder({
                               )
                             }
                             aria-label={`Tier ${row.tierNumber} discount percentage`}
-                            className="h-9 w-20 rounded-lg border border-neutral-200 bg-white pl-2.5 pr-6 text-xs font-bold text-indigo-600 tabular-nums focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-indigo-400"
+                            className="h-8 w-20 !bg-transparent !border-0 !ring-0 pl-2.5 pr-6 text-xs font-bold text-indigo-600 tabular-nums focus:!outline-none dark:text-indigo-400"
                           />
                           <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-bold text-neutral-400">
                             %
                           </span>
                         </div>
                       ) : (
-                        <div className="relative inline-block">
+                        <div className="relative inline-block rounded-[5px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus-within:border-indigo-600 transition-colors">
                           <span className="pointer-events-none absolute left-2 top-1/2 -translate-y-1/2 text-[11px] text-neutral-400">
                             ৳
                           </span>
@@ -274,7 +274,7 @@ export function TierLadder({
                               );
                             }}
                             aria-label={`Tier ${row.tierNumber} fixed unit price`}
-                            className="h-9 w-24 rounded-lg border border-neutral-200 bg-white pl-5 pr-2 text-xs font-bold text-indigo-600 tabular-nums focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-indigo-400"
+                            className="h-8 w-24 !bg-transparent !border-0 !ring-0 pl-5 pr-2 text-xs font-bold text-indigo-600 tabular-nums focus:!outline-none dark:text-indigo-400"
                           />
                         </div>
                       )}
@@ -290,10 +290,10 @@ export function TierLadder({
 
                     <td className="px-3 py-2.5 text-right tabular-nums">
                       <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-                        ৳{row.savingsAtStart.toLocaleString()}
+                        ৳{Math.round(row.savingsAtStart).toLocaleString()}
                       </span>
-                      <span className="ml-1 text-[10px] text-neutral-400">
-                        (৳{row.savingsPerUnit}/pc)
+                      <span className="ml-1.5 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">
+                        ৳{(Math.round(row.savingsPerUnit * 100) / 100).toLocaleString()}/pc
                       </span>
                     </td>
 

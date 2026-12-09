@@ -20,6 +20,7 @@ import {
   Phone,
   Plus,
   Printer,
+  RefreshCw,
   RotateCcw,
   ShieldAlert,
   ShoppingBag,
@@ -41,6 +42,7 @@ import {
   AdminTableWrapper,
 } from "@/components/admin/ui/AdminUI";
 import { ModernSelect } from "@/components/ui/ModernSelect";
+import { CourierBookingModal } from "@/components/admin/CourierBookingModal";
 
 interface OrderNavLink {
   _id: string;
@@ -185,6 +187,30 @@ export default function AdminOrderDetailsClient({
       return false;
     } finally {
       setSaving(false);
+    }
+  };
+
+  const [syncingCourier, setSyncingCourier] = useState(false);
+
+  const handleSyncCourierStatus = async () => {
+    setSyncingCourier(true);
+    try {
+      const res = await fetch(`/api/admin/courier/dispatch?orderId=${order._id}`, {
+        cache: "no-store",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to sync status");
+      toast.success(`Courier status: ${data.courierStatus}`);
+      const refreshed = await fetch(`/api/orders/${order._id}`, { cache: "no-store" });
+      if (refreshed.ok) {
+        const freshData = await refreshed.json();
+        setOrder(freshData);
+        if (freshData.auditLogs) setAuditLogs(freshData.auditLogs);
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to sync courier status");
+    } finally {
+      setSyncingCourier(false);
     }
   };
 
@@ -451,7 +477,7 @@ export default function AdminOrderDetailsClient({
                 Courier &amp; Dispatch
               </h2>
             </div>
-            {!order.courierConsignmentId && !isTerminal && (
+            {!order.courierConsignmentId && !isTerminal ? (
               <AdminButton
                 size="sm"
                 className="whitespace-nowrap !rounded-[5px]"
@@ -459,7 +485,18 @@ export default function AdminOrderDetailsClient({
               >
                 Create Shipment
               </AdminButton>
-            )}
+            ) : order.courierConsignmentId ? (
+              <AdminButton
+                size="sm"
+                variant="secondary"
+                loading={syncingCourier}
+                className="whitespace-nowrap !rounded-[5px]"
+                onClick={handleSyncCourierStatus}
+              >
+                <RefreshCw className="w-3 h-3" />
+                Sync Status
+              </AdminButton>
+            ) : null}
           </div>
           <div className="divide-y divide-slate-100 dark:divide-zinc-800 text-[13px] mt-1">
             <div className="py-2.5 flex justify-between gap-2">
@@ -1508,34 +1545,19 @@ export default function AdminOrderDetailsClient({
         </AdminField>
       </AdminModal>
 
-      <AdminModal
+      <CourierBookingModal
         open={shipmentModalOpen}
         onClose={() => setShipmentModalOpen(false)}
-        title="Create Courier Shipment"
-        subtitle={`Dispatch Order #${order.orderNumber} via configured courier`}
-        footer={
-          <>
-            <AdminButton variant="secondary" onClick={() => setShipmentModalOpen(false)}>
-              Cancel
-            </AdminButton>
-            <AdminButton loading={saving} onClick={handleCreateShipment}>
-              <Truck className="w-3.5 h-3.5" />
-              Dispatch Shipment
-            </AdminButton>
-          </>
-        }
-      >
-        <AdminField label="Select Courier Provider">
-          <ModernSelect
-            value={shipmentProvider}
-            onChange={(v: string) => setShipmentProvider(v as any)}
-            options={[
-              { value: "steadfast", label: "Steadfast Courier" },
-              { value: "pathao", label: "Pathao Courier" },
-            ]}
-          />
-        </AdminField>
-      </AdminModal>
+        order={order}
+        onSuccess={async () => {
+          const refreshed = await fetch(`/api/orders/${order._id}`, { cache: "no-store" });
+          if (refreshed.ok) {
+            const freshData = await refreshed.json();
+            setOrder(freshData);
+            if (freshData.auditLogs) setAuditLogs(freshData.auditLogs);
+          }
+        }}
+      />
     </div>
   );
 }

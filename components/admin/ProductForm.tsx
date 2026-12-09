@@ -1247,7 +1247,8 @@ export default function ProductForm({ initialProduct, isEdit = false }: ProductF
 
       toast.success(isEdit ? "Apparel style updated successfully!" : "Product published successfully!");
       setIsDirty(false);
-      if (data?.product?.slug) setSavedSlug(data.product.slug);
+      const returnedSlug = data?.slug || data?.product?.slug;
+      if (returnedSlug) setSavedSlug(returnedSlug);
       if (isPublishSheetOpen) {
         setIsPublishSuccess(true);
       } else {

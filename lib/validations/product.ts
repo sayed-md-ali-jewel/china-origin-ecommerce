@@ -28,7 +28,13 @@ export const ProductVariantSchema = z.object({
 export const ProductMediaSchema = z.object({
   _id: z.string().optional(),
   type: z.enum(["image", "video"]).default("image"),
-  url: z.string().url("Valid media URL required"),
+  url: z
+    .string()
+    .min(1, "Valid media URL required")
+    .refine(
+      (v) => v.startsWith("/") || z.string().url().safeParse(v).success,
+      "Valid media URL required"
+    ),
   provider: z.enum(["upload", "youtube", "vimeo"]).default("upload"),
   poster: z.string().optional(),
   colorId: z.string().optional(),

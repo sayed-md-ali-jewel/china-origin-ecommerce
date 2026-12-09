@@ -1,48 +1,74 @@
 import mongoose, { Schema, Model } from "mongoose";
 
-export interface ICourierConfig {
+export interface ICourierConfigDoc {
   _id: string;
-  steadfast: {
-    enabled: boolean;
-    apiKey: string;
-    secretKey: string;
-    baseUrl: string;
+  provider?: "steadfast" | "pathao";
+  apiUrl?: string;
+  sandbox?: boolean;
+  encryptedCredentials?: string;
+  storeId?: string;
+  isActive: boolean;
+  connectionStatus: "connected" | "disconnected" | "error" | "untested";
+  connectionMessage?: string;
+  autoBooking: boolean;
+  autoStatusSync: boolean;
+  lastConnectionTest?: Date | null;
+  lastSyncAt?: Date | null;
+  // Legacy single-document subfields kept for backward-compatible migration
+  steadfast?: {
+    enabled?: boolean;
+    apiKey?: string;
+    secretKey?: string;
+    baseUrl?: string;
   };
-  pathao: {
-    enabled: boolean;
-    sandbox: boolean;
-    clientId: string;
-    clientSecret: string;
-    username: string;
-    password: string;
-    storeId: string;
+  pathao?: {
+    enabled?: boolean;
+    sandbox?: boolean;
+    clientId?: string;
+    clientSecret?: string;
+    username?: string;
+    password?: string;
+    storeId?: string;
   };
-  updatedAt?: Date | string;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
-const CourierConfigSchema = new Schema<ICourierConfig>(
+const CourierConfigSchema = new Schema<ICourierConfigDoc>(
   {
-    steadfast: {
-      enabled: { type: Boolean, default: false },
-      apiKey: { type: String, default: "" },
-      secretKey: { type: String, default: "" },
-      baseUrl: { type: String, default: "https://portal.packzy.com/api/v1" },
+    provider: {
+      type: String,
+      enum: ["steadfast", "pathao"],
+      sparse: true,
+      unique: true,
     },
-    pathao: {
-      enabled: { type: Boolean, default: false },
-      sandbox: { type: Boolean, default: true },
-      clientId: { type: String, default: "" },
-      clientSecret: { type: String, default: "" },
-      username: { type: String, default: "" },
-      password: { type: String, default: "" },
-      storeId: { type: String, default: "" },
+    apiUrl: { type: String, default: "" },
+    sandbox: { type: Boolean, default: false },
+    encryptedCredentials: { type: String, default: "" },
+    storeId: { type: String, default: "" },
+    isActive: { type: Boolean, default: false },
+    connectionStatus: {
+      type: String,
+      enum: ["connected", "disconnected", "error", "untested"],
+      default: "untested",
     },
+    connectionMessage: { type: String, default: "" },
+    autoBooking: { type: Boolean, default: false },
+    autoStatusSync: { type: Boolean, default: true },
+    lastConnectionTest: { type: Date, default: null },
+    lastSyncAt: { type: Date, default: null },
+    steadfast: { type: Schema.Types.Mixed, default: undefined },
+    pathao: { type: Schema.Types.Mixed, default: undefined },
   },
   { timestamps: true }
 );
 
-const CourierConfig: Model<ICourierConfig> =
+if (process.env.NODE_ENV !== "production" && mongoose.models.CourierConfig) {
+  delete mongoose.models.CourierConfig;
+}
+
+const CourierConfig: Model<ICourierConfigDoc> =
   mongoose.models.CourierConfig ||
-  mongoose.model<ICourierConfig>("CourierConfig", CourierConfigSchema);
+  mongoose.model<ICourierConfigDoc>("CourierConfig", CourierConfigSchema);
 
 export default CourierConfig;
