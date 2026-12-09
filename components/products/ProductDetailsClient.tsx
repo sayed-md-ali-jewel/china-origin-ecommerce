@@ -738,7 +738,7 @@ export default function ProductDetailsClient({
                   type="button"
                   onClick={handleAddToCart}
                   disabled={isCurrentSelectionOutOfStock}
-                  className="flex-1 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-zinc-950 px-5 text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-zinc-800 active:scale-[0.99] transition-all disabled:opacity-50 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+                  className="flex-1 inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[var(--sf-btn-bg)] px-5 text-xs font-bold uppercase tracking-wider text-[var(--sf-btn-text)] shadow-sm hover:bg-[var(--sf-btn-hover)] active:scale-[0.99] transition-all disabled:opacity-50 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
                 >
                   <ShoppingBag className="h-4 w-4" />
                   Add to Shopping Bag
@@ -763,7 +763,7 @@ export default function ProductDetailsClient({
                 type="button"
                 onClick={handleBuyNow}
                 disabled={isCurrentSelectionOutOfStock}
-                className="w-full inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-amber-700 active:scale-[0.99] transition-all disabled:opacity-50"
+                className="w-full inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[var(--sf-accent)] px-5 text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:opacity-90 active:scale-[0.99] transition-all disabled:opacity-50"
               >
                 <Zap className="h-4 w-4 fill-current" />
                 Buy Now — Express Checkout

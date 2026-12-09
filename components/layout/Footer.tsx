@@ -45,7 +45,7 @@ export default function Footer({
     .replace(/\{brand\}/g, brandTitle);
 
   return (
-    <footer className="bg-zinc-950 text-zinc-300 pt-16 pb-12 border-t border-zinc-800">
+    <footer className="bg-[var(--sf-footer-bg)] text-zinc-300 pt-16 pb-12 border-t border-zinc-800">
       {/* Brand Value Pillars */}
       {footer.showPillars !== false && activePillars.length > 0 && (
         <div className="sf-container pb-12 mb-12 border-b border-zinc-800/80">
@@ -54,7 +54,7 @@ export default function Footer({
               const Icon = PILLAR_ICONS[pillar.icon] || Award;
               return (
                 <div key={pillar.id} className="flex items-start gap-3.5">
-                  <Icon className="w-6 h-6 text-amber-400 flex-shrink-0 mt-0.5" />
+                  <Icon className="w-6 h-6 text-[var(--sf-accent)] brightness-125 flex-shrink-0 mt-0.5" />
                   <div>
                     <h4 className="text-sm font-semibold uppercase tracking-wider text-white">
                       {pillar.title}
@@ -119,12 +119,12 @@ export default function Footer({
                       footer.newsletter?.placeholder ||
                       "Enter your corporate or personal email"
                     }
-                    className="bg-zinc-900 border border-zinc-800 text-xs px-3.5 py-2.5 rounded-l text-white placeholder-zinc-500 focus:outline-none focus:border-amber-500 flex-1"
+                    className="bg-zinc-900 border border-zinc-800 text-xs px-3.5 py-2.5 rounded-l text-white placeholder-zinc-500 focus:outline-none focus:border-[var(--sf-accent)] flex-1"
                     required
                   />
                   <button
                     type="submit"
-                    className="bg-amber-600 hover:bg-amber-500 text-white px-4 py-2.5 text-xs font-semibold uppercase tracking-wider rounded-r flex items-center gap-1 transition"
+                    className="bg-[var(--sf-btn-bg)] hover:bg-[var(--sf-btn-hover)] text-[var(--sf-btn-text)] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider rounded-r flex items-center gap-1 transition"
                   >
                     <span>{footer.newsletter?.buttonText || "Subscribe"}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -139,7 +139,7 @@ export default function Footer({
             <div key={col.id}>
               <h4
                 className={`text-xs font-semibold uppercase tracking-widest mb-4 ${
-                  idx === 1 ? "text-amber-400" : "text-white"
+                  idx === 1 ? "text-[var(--sf-accent)] brightness-125" : "text-white"
                 }`}
               >
                 {col.title}
@@ -149,7 +149,7 @@ export default function Footer({
                   .filter((l) => l.enabled !== false)
                   .map((lnk) => (
                     <li key={lnk.id}>
-                      <Link href={lnk.href || "/"} className="hover:text-amber-400 transition">
+                      <Link href={lnk.href || "/"} className="hover:text-[var(--sf-menu-hover)] hover:brightness-125 transition">
                         {lnk.label}
                       </Link>
                     </li>
@@ -179,7 +179,7 @@ export default function Footer({
                 href={footer.socials.facebook}
                 target="_blank"
                 rel="noreferrer"
-                className="hover:text-amber-400 transition"
+                className="hover:text-[var(--sf-menu-hover)] hover:brightness-125 transition"
               >
                 Facebook
               </a>
@@ -189,7 +189,7 @@ export default function Footer({
                 href={footer.socials.instagram}
                 target="_blank"
                 rel="noreferrer"
-                className="hover:text-amber-400 transition"
+                className="hover:text-[var(--sf-menu-hover)] hover:brightness-125 transition"
               >
                 Instagram
               </a>
@@ -199,7 +199,7 @@ export default function Footer({
                 href={footer.socials.linkedin}
                 target="_blank"
                 rel="noreferrer"
-                className="hover:text-amber-400 transition"
+                className="hover:text-[var(--sf-menu-hover)] hover:brightness-125 transition"
               >
                 LinkedIn
               </a>

@@ -207,6 +207,23 @@ const SiteSettingsSchema = new Schema<ISiteSettingsDoc>(
       bankBranch: { type: String, default: "Gulshan Branch" },
       bankRoutingNumber: { type: String, default: "" },
     },
+    theme: {
+      presetId: { type: String, default: "obsidian-amber" },
+      pageBg: { type: String, default: "#FFFFFF" },
+      surfaceBg: { type: String, default: "#FFFFFF" },
+      headerBg: { type: String, default: "#FFFFFF" },
+      footerBg: { type: String, default: "#09090B" },
+      titleColor: { type: String, default: "#09090B" },
+      subtitleColor: { type: String, default: "#64748B" },
+      accentColor: { type: String, default: "#B45309" },
+      menuHoverColor: { type: String, default: "#B45309" },
+      buttonBg: { type: String, default: "#18181B" },
+      buttonHoverBg: { type: String, default: "#27272A" },
+      buttonText: { type: String, default: "#FFFFFF" },
+      tabActiveBg: { type: String, default: "#18181B" },
+      tabActiveText: { type: String, default: "#FFFFFF" },
+      borderColor: { type: String, default: "#E4E4E7" },
+    },
   },
   { timestamps: true }
 );

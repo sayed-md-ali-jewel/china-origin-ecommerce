@@ -334,7 +334,7 @@ export default function CartPage() {
 
         {/* Order Summary & Coupon Card */}
         <div className="lg:col-span-4 space-y-6">
-          <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl p-6 shadow-sm space-y-6">
+          <div className="bg-[var(--sf-surface-bg)] dark:bg-zinc-900 border border-[var(--sf-border)] dark:border-zinc-800 rounded-xl p-6 shadow-sm space-y-6">
             <h3 className="text-sm font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100 pb-3 border-b border-zinc-100 dark:border-zinc-800">
               Order Summary
             </h3>
@@ -350,12 +350,12 @@ export default function CartPage() {
                   placeholder="e.g. WELCOME10, BULK20"
                   value={inputCoupon}
                   onChange={(e) => setInputCoupon(e.target.value)}
-                  className="flex-1 p-2 text-xs bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded-lg uppercase font-semibold"
+                  className="flex-1 p-2 text-xs bg-zinc-50 dark:bg-zinc-800 border border-[var(--sf-border)] dark:border-zinc-700 rounded-lg uppercase font-semibold"
                 />
                 <button
                   type="submit"
                   disabled={isValidatingCoupon}
-                  className="px-4 py-2 bg-zinc-900 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-xs font-bold uppercase tracking-wider rounded-lg transition"
+                  className="px-4 py-2 bg-[var(--sf-btn-bg)] hover:bg-[var(--sf-btn-hover)] dark:bg-white dark:hover:bg-zinc-200 text-[var(--sf-btn-text)] dark:text-zinc-900 text-xs font-bold uppercase tracking-wider rounded-lg transition"
                 >
                   {isValidatingCoupon ? "..." : "Apply"}
                 </button>
@@ -408,7 +408,7 @@ export default function CartPage() {
 
             <Link
               href="/checkout"
-              className="w-full py-4 bg-zinc-950 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 shadow-lg transition"
+              className="w-full py-4 bg-[var(--sf-btn-bg)] hover:bg-[var(--sf-btn-hover)] dark:bg-white dark:hover:bg-zinc-200 text-[var(--sf-btn-text)] dark:text-zinc-950 rounded-lg text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 shadow-lg transition"
             >
               Proceed to Secure Checkout <ArrowRight className="w-4 h-4" />
             </Link>

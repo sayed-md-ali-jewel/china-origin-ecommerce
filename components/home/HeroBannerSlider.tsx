@@ -105,7 +105,14 @@ export default function HeroBannerSlider({
           key={current._id || activeIndex}
           className="max-w-2xl space-y-6 animate-[fadeIn_450ms_ease-out] motion-reduce:animate-none"
         >
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-amber-400/35 bg-amber-950/40 text-amber-300 text-[11px] font-medium uppercase tracking-widest backdrop-blur-sm">
+          <div
+            style={{
+              borderColor: "color-mix(in srgb, var(--sf-accent) 45%, transparent)",
+              backgroundColor: "color-mix(in srgb, var(--sf-accent) 18%, transparent)",
+              color: "var(--sf-accent)",
+            }}
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-[11px] font-semibold uppercase tracking-widest backdrop-blur-sm brightness-125"
+          >
             <Sparkles className="w-3.5 h-3.5" /> China-Origin Direct &amp; B2B Supply
           </div>
 
@@ -122,27 +129,27 @@ export default function HeroBannerSlider({
           <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
             <Link
               href={current.link || "/shop"}
-              className="sf-btn h-12 px-7 bg-white text-zinc-950 hover:bg-amber-400 hover:text-zinc-950 rounded-xl uppercase tracking-wider transition-all duration-200 hover:-translate-y-0.5 inline-flex items-center justify-center gap-2 shadow-lg"
+              className="sf-btn h-12 px-7 bg-[var(--sf-btn-bg)] text-[var(--sf-btn-text)] hover:bg-[var(--sf-btn-hover)] border border-white/15 rounded-xl uppercase tracking-wider transition-all duration-200 hover:-translate-y-0.5 inline-flex items-center justify-center gap-2 shadow-lg"
             >
               Shop Now <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href="/bulk-order"
-              className="sf-btn h-12 px-7 border border-zinc-500/70 bg-zinc-900/60 hover:bg-zinc-800/90 hover:border-amber-400/60 text-white rounded-xl uppercase tracking-wider transition-all duration-200 hover:-translate-y-0.5 inline-flex items-center justify-center gap-2 backdrop-blur-md"
+              className="sf-btn h-12 px-7 border border-zinc-500/70 bg-zinc-900/60 hover:bg-zinc-800/90 hover:border-[var(--sf-accent)] text-white rounded-xl uppercase tracking-wider transition-all duration-200 hover:-translate-y-0.5 inline-flex items-center justify-center gap-2 backdrop-blur-md"
             >
-              <Layers className="w-4 h-4 text-amber-400" /> Wholesale &amp; Bulk
+              <Layers className="w-4 h-4 text-[var(--sf-accent)] brightness-125" /> Wholesale &amp; Bulk
             </Link>
           </div>
 
           <div className="pt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] text-zinc-300/90">
             <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-amber-400" /> Direct Mill Pricing
+              <CheckCircle2 className="w-3.5 h-3.5 text-[var(--sf-accent)] brightness-125" /> Direct Mill Pricing
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-amber-400" /> 64-District Delivery
+              <CheckCircle2 className="w-3.5 h-3.5 text-[var(--sf-accent)] brightness-125" /> 64-District Delivery
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-amber-400" /> Instant Buy Now Checkout
+              <CheckCircle2 className="w-3.5 h-3.5 text-[var(--sf-accent)] brightness-125" /> Instant Buy Now Checkout
             </span>
           </div>
         </div>
@@ -177,7 +184,7 @@ export default function HeroBannerSlider({
                 onClick={() => setActiveIndex(idx)}
                 className={`h-2 rounded-full transition-all duration-300 ${
                   idx === activeIndex
-                    ? "w-8 bg-amber-400 shadow-sm"
+                    ? "w-8 bg-[var(--sf-accent)] brightness-125 shadow-sm"
                     : "w-2 bg-white/40 hover:bg-white/75"
                 }`}
               />

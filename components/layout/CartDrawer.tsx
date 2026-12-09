@@ -287,20 +287,20 @@ export default function CartDrawer() {
               {items.length > 0 && (
                 <div className="px-6 py-5 border-t border-zinc-100 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 space-y-3">
                   {/* Free Delivery Progress Bar */}
-                  <div className="p-3 bg-white dark:bg-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-700 space-y-1.5">
+                  <div className="p-3 bg-[var(--sf-surface-bg)] dark:bg-zinc-800 rounded-lg border border-[var(--sf-border)] dark:border-zinc-700 space-y-1.5">
                     <div className="flex justify-between items-center text-xs font-semibold">
                       <span>
                         {subtotal >= 150
                           ? "🎉 You unlocked Free Express Shipping!"
                           : `Add ${formatCurrency(150 - subtotal)} more for Free Shipping`}
                       </span>
-                      <span className="text-amber-600 font-bold">
+                      <span className="text-[var(--sf-accent)] font-bold">
                         {Math.min(100, Math.round((subtotal / 150) * 100))}%
                       </span>
                     </div>
                     <div className="w-full bg-zinc-100 dark:bg-zinc-700 h-2 rounded-full overflow-hidden">
                       <div
-                        className="bg-amber-600 h-full rounded-full transition-all duration-500"
+                        className="bg-[var(--sf-accent)] h-full rounded-full transition-all duration-500"
                         style={{
                           width: `${Math.min(100, Math.round((subtotal / 150) * 100))}%`,
                         }}
@@ -319,14 +319,14 @@ export default function CartDrawer() {
                     <Link
                       href="/cart"
                       onClick={() => toggleCartDrawer(false)}
-                      className="w-full py-3 text-center border border-zinc-300 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 rounded text-xs font-semibold uppercase tracking-wider hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
+                      className="w-full py-3 text-center border border-[var(--sf-border)] dark:border-zinc-700 text-[var(--sf-title)] dark:text-zinc-100 rounded text-xs font-semibold uppercase tracking-wider hover:bg-zinc-100 dark:hover:bg-zinc-800 transition"
                     >
                       View Cart
                     </Link>
                     <Link
                       href="/checkout"
                       onClick={() => toggleCartDrawer(false)}
-                      className="w-full py-3 text-center bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 rounded text-xs font-semibold uppercase tracking-wider hover:opacity-90 flex items-center justify-center gap-2 transition"
+                      className="w-full py-3 text-center bg-[var(--sf-btn-bg)] hover:bg-[var(--sf-btn-hover)] dark:bg-white text-[var(--sf-btn-text)] dark:text-zinc-900 rounded text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition"
                     >
                       Checkout <ArrowRight className="w-3.5 h-3.5" />
                     </Link>

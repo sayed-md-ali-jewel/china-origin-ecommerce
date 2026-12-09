@@ -47,15 +47,15 @@ export function StorefrontSectionHeader({
     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3.5 border-b border-zinc-200 dark:border-zinc-800">
       <div>
         {eyebrow && (
-          <span className="text-[11px] font-medium uppercase tracking-widest text-amber-600 dark:text-amber-400 block">
+          <span className="text-[11px] font-medium uppercase tracking-widest text-[var(--sf-accent)] dark:text-amber-400 block">
             {eyebrow}
           </span>
         )}
         <h2
           className={
             editorial
-              ? "sf-editorial-heading text-zinc-950 dark:text-white mt-1"
-              : "sf-section-heading text-zinc-950 dark:text-white mt-1"
+              ? "sf-editorial-heading text-[var(--sf-title)] dark:text-white mt-1"
+              : "sf-section-heading text-[var(--sf-title)] dark:text-white mt-1"
           }
         >
           {title}
@@ -64,7 +64,7 @@ export function StorefrontSectionHeader({
       {actionLabel && actionHref && (
         <Link
           href={actionHref}
-          className="sf-btn text-zinc-700 dark:text-zinc-300 hover:text-amber-600 dark:hover:text-amber-400 inline-flex items-center gap-1.5 transition shrink-0"
+          className="sf-btn text-[var(--sf-subtitle)] dark:text-zinc-300 hover:text-[var(--sf-accent)] dark:hover:text-amber-400 inline-flex items-center gap-1.5 transition shrink-0"
         >
           <span>{actionLabel}</span>
           <ArrowRight className="w-3.5 h-3.5" />
@@ -89,7 +89,7 @@ export function StorefrontButton({
 }) {
   const variants = {
     primary:
-      "bg-zinc-950 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 border border-zinc-950 dark:border-white",
+      "bg-[var(--sf-btn-bg)] hover:bg-[var(--sf-btn-hover)] dark:bg-white dark:hover:bg-zinc-200 text-[var(--sf-btn-text)] dark:text-zinc-950 border border-[var(--sf-btn-bg)] dark:border-white",
     secondary:
       "bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700",
     accent:

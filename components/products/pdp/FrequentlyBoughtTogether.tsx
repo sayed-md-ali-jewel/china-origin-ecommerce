@@ -215,7 +215,7 @@ export function FrequentlyBoughtTogether({
             <button
               type="button"
               onClick={() => onAddBundle(bundleItems, appliedDiscountPercent)}
-              className="w-full inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-zinc-950 px-5 text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-zinc-800 active:scale-[0.99] transition-all dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
+              className="w-full inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[var(--sf-btn-bg)] px-5 text-xs font-bold uppercase tracking-wider text-[var(--sf-btn-text)] shadow-sm hover:bg-[var(--sf-btn-hover)] active:scale-[0.99] transition-all dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200"
             >
               <ShoppingBag className="h-4 w-4" />
               Add {bundleItems.length}{" "}

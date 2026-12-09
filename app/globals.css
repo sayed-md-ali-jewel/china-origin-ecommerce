@@ -28,6 +28,20 @@
     --input: 220 13% 91%;
     --ring: 221 83% 53%;
     --radius: 0.625rem; /* 10px */
+    --sf-page-bg: #FFFFFF;
+    --sf-surface-bg: #FFFFFF;
+    --sf-header-bg: #FFFFFF;
+    --sf-footer-bg: #09090B;
+    --sf-title: #09090B;
+    --sf-subtitle: #64748B;
+    --sf-accent: #B45309;
+    --sf-menu-hover: #B45309;
+    --sf-btn-bg: #18181B;
+    --sf-btn-hover: #27272A;
+    --sf-btn-text: #FFFFFF;
+    --sf-tab-active-bg: #18181B;
+    --sf-tab-active-text: #FFFFFF;
+    --sf-border: #E4E4E7;
   }
 
   .dark {

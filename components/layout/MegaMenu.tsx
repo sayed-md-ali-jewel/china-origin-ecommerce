@@ -115,7 +115,7 @@ export default function MegaMenu({
                   target={link.openInNewTab ? "_blank" : undefined}
                   rel={link.openInNewTab ? "noopener noreferrer" : undefined}
                   onClick={onClose}
-                  className="text-[12.5px] text-zinc-700 dark:text-zinc-300 hover:text-amber-700 dark:hover:text-amber-400 hover:translate-x-1 inline-flex items-center gap-1.5 transition duration-150"
+                  className="text-[12.5px] text-zinc-700 dark:text-zinc-300 hover:text-[var(--sf-menu-hover)] dark:hover:text-amber-400 hover:translate-x-1 inline-flex items-center gap-1.5 transition duration-150"
                 >
                   <span>{link.label}</span>
                   {link.badge && (
@@ -142,7 +142,7 @@ export default function MegaMenu({
                   target={link.openInNewTab ? "_blank" : undefined}
                   rel={link.openInNewTab ? "noopener noreferrer" : undefined}
                   onClick={onClose}
-                  className="text-[12.5px] text-zinc-700 dark:text-zinc-300 hover:text-amber-700 dark:hover:text-amber-400 hover:translate-x-1 inline-flex items-center gap-1.5 transition duration-150"
+                  className="text-[12.5px] text-zinc-700 dark:text-zinc-300 hover:text-[var(--sf-menu-hover)] dark:hover:text-amber-400 hover:translate-x-1 inline-flex items-center gap-1.5 transition duration-150"
                 >
                   <span>{link.label}</span>
                   {link.badge && (
@@ -158,7 +158,7 @@ export default function MegaMenu({
                 <Link
                   href={bulkLinkHref}
                   onClick={onClose}
-                  className="text-[12.5px] font-semibold text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1.5"
+                  className="text-[12.5px] font-semibold text-[var(--sf-accent)] dark:text-amber-400 hover:underline flex items-center gap-1.5"
                 >
                   {bulkLinkLabel} <ArrowRight className="w-3.5 h-3.5" />
                 </Link>

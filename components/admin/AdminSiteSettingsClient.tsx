@@ -19,6 +19,7 @@ import {
   AdminBadge,
 } from "./ui/AdminUI";
 import { ModernSelect } from "@/components/ui/ModernSelect";
+import AdminThemeSettingsTab from "./AdminThemeSettingsTab";
 import {
   Save,
   Upload,
@@ -39,6 +40,7 @@ import {
   ExternalLink,
   RotateCcw,
   Layers,
+  Palette,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -46,7 +48,9 @@ export default function AdminSiteSettingsClient() {
   const [settings, setSettings] = useState<ISiteSettingsData>(DEFAULT_SITE_SETTINGS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<"header" | "menus" | "footer" | "highlights">("header");
+  const [activeTab, setActiveTab] = useState<
+    "header" | "menus" | "footer" | "highlights" | "theme"
+  >("header");
   const [uploadingField, setUploadingField] = useState<string | null>(null);
   const [dragNavIdx, setDragNavIdx] = useState<number | null>(null);
   const [openNavId, setOpenNavId] = useState<string | null>(null);
@@ -529,6 +533,7 @@ export default function AdminSiteSettingsClient() {
             { id: "menus", label: `Navigation Menus (${settings.header.navItems.length})`, icon: MenuIcon },
             { id: "footer", label: `Footer & Columns (${settings.footer.columns.length})`, icon: PanelBottom },
             { id: "highlights", label: `Homepage Highlights (${(settings.homePillars || DEFAULT_SITE_SETTINGS.homePillars || []).length})`, icon: Layout },
+            { id: "theme", label: "Theme & Colors", icon: Palette },
           ].map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -2799,6 +2804,19 @@ export default function AdminSiteSettingsClient() {
           </AdminCard>
         );
       })()}
+
+      {/* TAB 5: THEME & COLORS */}
+      {activeTab === "theme" && (
+        <AdminThemeSettingsTab
+          theme={settings.theme}
+          onChange={(nextTheme) =>
+            setSettings((prev) => ({
+              ...prev,
+              theme: nextTheme,
+            }))
+          }
+        />
+      )}
     </div>
   );
 }

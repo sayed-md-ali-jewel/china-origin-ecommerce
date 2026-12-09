@@ -414,7 +414,7 @@ export function CheckoutOrderSummary({
           type="button"
           onClick={onPlaceOrder}
           disabled={isSubmitting}
-          className="w-full inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-zinc-950 px-5 text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-zinc-800 active:scale-[0.99] transition-all disabled:opacity-50 dark:bg-amber-600 dark:hover:bg-amber-700"
+          className="w-full inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-[var(--sf-btn-bg)] px-5 text-xs font-bold uppercase tracking-wider text-[var(--sf-btn-text)] shadow-sm hover:bg-[var(--sf-btn-hover)] active:scale-[0.99] transition-all disabled:opacity-50 dark:bg-amber-600 dark:hover:bg-amber-700"
         >
           {isSubmitting ? (
             <Loader2 className="h-4 w-4 animate-spin" />

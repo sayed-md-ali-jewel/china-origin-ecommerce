@@ -352,7 +352,7 @@ function ProductCardComponent({
           setHoveredColorIdx(null);
           setQuickAddOpen(false);
         }}
-        className="group relative flex flex-col rounded-xl border border-zinc-200/75 bg-white overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-6px_rgba(0,0,0,0.08)] dark:border-zinc-800 dark:bg-zinc-900"
+        className="group relative flex flex-col rounded-xl border border-[var(--sf-border)] bg-[var(--sf-surface-bg)] overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-6px_rgba(0,0,0,0.08)] dark:border-zinc-800 dark:bg-zinc-900"
       >
         {/* Image Container */}
         <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#F5F5F4] dark:bg-zinc-950">
@@ -463,7 +463,7 @@ function ProductCardComponent({
                     e.stopPropagation();
                     setQuickAddOpen(true);
                   }}
-                  className="w-full h-9 rounded-xl bg-white/95 backdrop-blur text-zinc-950 text-[11px] font-bold uppercase tracking-wider shadow-md opacity-0 translate-y-2 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 hover:bg-zinc-950 hover:text-white dark:bg-zinc-900/95 dark:text-white dark:hover:bg-white dark:hover:text-zinc-950"
+                  className="w-full h-9 rounded-xl bg-[var(--sf-surface-bg)]/95 backdrop-blur text-[var(--sf-title)] text-[11px] font-bold uppercase tracking-wider shadow-md opacity-0 translate-y-2 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 hover:bg-[var(--sf-btn-bg)] hover:text-[var(--sf-btn-text)] dark:bg-zinc-900/95 dark:text-white dark:hover:bg-white dark:hover:text-zinc-950"
                 >
                   + Quick Add
                 </button>
@@ -493,7 +493,7 @@ function ProductCardComponent({
                               ? "border-emerald-600 bg-emerald-600 text-white"
                               : out
                               ? "border-zinc-200 text-zinc-300 line-through cursor-not-allowed dark:border-zinc-800 dark:text-zinc-600"
-                              : "border-zinc-200 bg-white text-zinc-900 hover:border-zinc-950 hover:bg-zinc-950 hover:text-white dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+                              : "border-[var(--sf-border)] bg-[var(--sf-surface-bg)] text-[var(--sf-title)] hover:border-[var(--sf-btn-bg)] hover:bg-[var(--sf-btn-bg)] hover:text-[var(--sf-btn-text)] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
                           }`}
                         >
                           {added ? <Check className="h-3 w-3 mx-auto" /> : sz}
@@ -527,7 +527,7 @@ function ProductCardComponent({
         <div className="flex flex-1 flex-col justify-between p-4 space-y-2.5">
           <div className="space-y-1.5">
             {/* Brand & Department */}
-            <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-widest text-zinc-400">
+            <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-widest text-[var(--sf-subtitle)]">
               <span className="truncate">{product.brand || "China Origin"}</span>
               <span className="shrink-0">{product.category}</span>
             </div>
@@ -536,7 +536,7 @@ function ProductCardComponent({
             <Link href={pdpHref} className="block">
               <h3
                 title={product.title}
-                className="font-serif text-sm font-semibold text-zinc-900 hover:text-amber-700 dark:text-zinc-100 dark:hover:text-amber-400 line-clamp-2 leading-snug"
+                className="font-serif text-sm font-semibold text-[var(--sf-title)] hover:text-[var(--sf-accent)] dark:text-zinc-100 dark:hover:text-amber-400 line-clamp-2 leading-snug"
               >
                 {product.title}
               </h3>

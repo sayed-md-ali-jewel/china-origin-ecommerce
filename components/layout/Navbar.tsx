@@ -217,7 +217,7 @@ export default function Navbar({
 
       {/* Main Sticky Navbar */}
       <header
-        className="sticky top-0 z-40 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800 transition-colors"
+        className="sticky top-0 z-40 bg-[var(--sf-header-bg)]/95 dark:bg-zinc-950/95 backdrop-blur-md border-b border-zinc-200 dark:border-zinc-800 transition-colors"
         onMouseLeave={() => {
           setActiveMegaMenuItem(null);
           setOpenDropdownId(null);
@@ -344,8 +344,8 @@ export default function Navbar({
                       rel={item.openInNewTab ? "noopener noreferrer" : undefined}
                       className={`group/nav relative sf-nav tracking-wider uppercase transition-colors duration-200 py-2 inline-flex items-center gap-1 ${
                         isActive || isMenuOpen
-                          ? "text-amber-700 dark:text-amber-400 font-semibold"
-                          : "text-zinc-700 dark:text-zinc-200 hover:text-amber-700 dark:hover:text-amber-400"
+                          ? "text-[var(--sf-menu-hover)] dark:text-amber-400 font-semibold"
+                          : "text-[var(--sf-title)] dark:text-zinc-200 hover:text-[var(--sf-menu-hover)] dark:hover:text-amber-400"
                       }`}
                     >
                       <span>{item.label}</span>
@@ -363,13 +363,13 @@ export default function Navbar({
                         <ChevronDown
                           className={`w-3.5 h-3.5 transition-transform duration-200 ${
                             isMenuOpen
-                              ? "rotate-180 opacity-100 text-amber-700 dark:text-amber-400"
+                              ? "rotate-180 opacity-100 text-[var(--sf-menu-hover)] dark:text-amber-400"
                               : "opacity-60 group-hover/nav:opacity-100"
                           }`}
                         />
                       )}
                       <span
-                        className={`pointer-events-none absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-amber-700 dark:bg-amber-400 origin-left transition-transform duration-200 ${
+                        className={`pointer-events-none absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-[var(--sf-menu-hover)] dark:bg-amber-400 origin-left transition-transform duration-200 ${
                           isActive || isMenuOpen
                             ? "scale-x-100"
                             : "scale-x-0 group-hover/nav:scale-x-100"

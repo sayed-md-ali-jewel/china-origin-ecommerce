@@ -518,16 +518,22 @@ export function CheckoutShippingSection({
       )}
 
       {/* Quick Current Location Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-[5px] border border-amber-200/80 bg-amber-50/50 px-3.5 py-2.5 dark:border-amber-900/50 dark:bg-amber-950/20">
-        <div className="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300">
-          <MapPin className="h-4 w-4 text-amber-600 dark:text-amber-400 shrink-0" />
+      <div
+        style={{
+          borderColor: "color-mix(in srgb, var(--sf-accent) 30%, transparent)",
+          backgroundColor: "color-mix(in srgb, var(--sf-accent) 7%, transparent)",
+        }}
+        className="flex flex-wrap items-center justify-between gap-2 rounded-[5px] border px-3.5 py-2.5"
+      >
+        <div className="flex items-center gap-2 text-xs text-[var(--sf-title)] dark:text-zinc-300">
+          <MapPin className="h-4 w-4 text-[var(--sf-accent)] shrink-0" />
           <span>Auto-fill District, Area, Street &amp; Postal Code using GPS</span>
         </div>
         <button
           type="button"
           disabled={locating}
           onClick={handleUseCurrentLocation}
-          className="inline-flex items-center gap-1.5 rounded-[5px] border border-zinc-900 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-zinc-800 disabled:opacity-60 dark:border-amber-500 dark:bg-amber-500 dark:text-zinc-950 dark:hover:bg-amber-400"
+          className="inline-flex items-center gap-1.5 rounded-[5px] border border-[var(--sf-btn-bg)] bg-[var(--sf-btn-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--sf-btn-text)] transition-colors hover:bg-[var(--sf-btn-hover)] disabled:opacity-60"
         >
           {locating ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" />

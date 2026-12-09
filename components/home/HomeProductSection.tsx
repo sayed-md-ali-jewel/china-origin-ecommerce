@@ -91,8 +91,8 @@ export function HomeProductSection({
                   onClick={() => setSelectedGender(g.id)}
                   className={`h-8 rounded-full border px-3.5 text-xs font-semibold transition-all ${
                     active
-                      ? "border-zinc-950 bg-zinc-950 text-white dark:border-amber-500 dark:bg-amber-600"
-                      : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-400 hover:text-zinc-950 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                      ? "border-[var(--sf-tab-active-bg)] bg-[var(--sf-tab-active-bg)] text-[var(--sf-tab-active-text)] dark:border-amber-500 dark:bg-amber-600"
+                      : "border-zinc-200 bg-[var(--sf-surface-bg)] text-[var(--sf-subtitle)] hover:border-zinc-400 hover:text-[var(--sf-title)] dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
                   }`}
                 >
                   {g.label}

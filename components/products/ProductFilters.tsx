@@ -250,7 +250,7 @@ export default function ProductFilters({
             onClick={() => updateParams({ isBulkAvailable: "true" })}
             className={`inline-flex h-8 items-center justify-center gap-1.5 !rounded-[6px] text-xs font-semibold transition-all ${
               currentBulk
-                ? "bg-amber-600 text-white shadow-xs"
+                ? "bg-[var(--sf-accent)] text-white shadow-xs"
                 : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400"
             }`}
           >
@@ -313,10 +313,10 @@ export default function ProductFilters({
                   onClick={() => updateParams({ category: dept.slug || null })}
                   className={`h-9 !rounded-[6px] border px-2.5 text-xs font-semibold transition-all flex items-center justify-between ${
                     active
-                      ? "border-zinc-950 bg-zinc-950 text-white shadow-xs dark:border-white dark:bg-white dark:text-zinc-950"
+                      ? "border-[var(--sf-tab-active-bg)] bg-[var(--sf-tab-active-bg)] text-[var(--sf-tab-active-text)] shadow-xs dark:border-white dark:bg-white dark:text-zinc-950"
                       : disabled
                       ? "border-zinc-100 text-zinc-300 cursor-not-allowed dark:border-zinc-800 dark:text-zinc-700"
-                      : "border-zinc-200 bg-white text-zinc-700 hover:border-zinc-400 hover:bg-zinc-50/80 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+                      : "border-[var(--sf-border)] bg-[var(--sf-surface-bg)] text-[var(--sf-subtitle)] hover:border-zinc-400 hover:bg-zinc-50/80 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
                   }`}
                 >
                   <span>{dept.label}</span>

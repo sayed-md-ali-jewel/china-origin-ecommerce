@@ -23,20 +23,20 @@ export default function ContactPage() {
   return (
     <div className="sf-container py-16 space-y-12">
       <div className="text-center space-y-2">
-        <span className="text-xs font-bold uppercase tracking-widest text-amber-600 dark:text-amber-400">
+        <span className="text-xs font-bold uppercase tracking-widest text-[var(--sf-accent)] dark:text-amber-400">
           Concierge & Client Care
         </span>
-        <h1 className="font-serif text-3xl sm:text-4xl font-bold uppercase tracking-wider text-zinc-950 dark:text-white">
+        <h1 className="font-serif text-3xl sm:text-4xl font-bold uppercase tracking-wider text-[var(--sf-title)] dark:text-white">
           Get in Touch With Our Specialists
         </h1>
-        <p className="text-xs sm:text-sm text-zinc-500 max-w-md mx-auto">
+        <p className="text-xs sm:text-sm text-[var(--sf-subtitle)] max-w-md mx-auto">
           For retail inquiries, corporate wholesale consultation, or press relations.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start">
         {/* Contact Info */}
-        <div className="md:col-span-5 bg-zinc-950 text-white rounded-2xl p-8 space-y-8">
+        <div className="md:col-span-5 bg-[var(--sf-footer-bg)] text-white rounded-2xl p-8 space-y-8">
           <div>
             <h3 className="font-serif text-2xl font-bold uppercase tracking-wide">
               {BRAND.name}
@@ -48,19 +48,19 @@ export default function ContactPage() {
 
           <div className="space-y-5 text-xs text-zinc-300">
             <div className="flex items-start gap-3">
-              <MapPin className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+              <MapPin className="w-4 h-4 text-[var(--sf-accent)] brightness-125 flex-shrink-0 mt-0.5" />
               <span>{BRAND.address}</span>
             </div>
             <div className="flex items-center gap-3">
-              <Phone className="w-4 h-4 text-amber-400 flex-shrink-0" />
+              <Phone className="w-4 h-4 text-[var(--sf-accent)] brightness-125 flex-shrink-0" />
               <span>{BRAND.phone}</span>
             </div>
             <div className="flex items-center gap-3">
-              <Mail className="w-4 h-4 text-amber-400 flex-shrink-0" />
+              <Mail className="w-4 h-4 text-[var(--sf-accent)] brightness-125 flex-shrink-0" />
               <span>{BRAND.email}</span>
             </div>
             <div className="flex items-center gap-3">
-              <Mail className="w-4 h-4 text-amber-400 flex-shrink-0" />
+              <Mail className="w-4 h-4 text-[var(--sf-accent)] brightness-125 flex-shrink-0" />
               <span>B2B Wholesale: {BRAND.wholesaleEmail}</span>
             </div>
           </div>
@@ -73,7 +73,7 @@ export default function ContactPage() {
         </div>
 
         {/* Form */}
-        <div className="md:col-span-7 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-8 shadow-sm">
+        <div className="md:col-span-7 bg-[var(--sf-surface-bg)] dark:bg-zinc-900 border border-[var(--sf-border)] dark:border-zinc-800 rounded-2xl p-8 shadow-sm">
           {sent ? (
             <div className="text-center py-12 space-y-4">
               <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
@@ -140,7 +140,7 @@ export default function ContactPage() {
 
               <button
                 type="submit"
-                className="w-full py-3.5 bg-zinc-950 hover:bg-zinc-800 dark:bg-white dark:hover:bg-zinc-200 text-white dark:text-zinc-950 !rounded-[5px] text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 transition"
+                className="w-full py-3.5 bg-[var(--sf-btn-bg)] hover:bg-[var(--sf-btn-hover)] dark:bg-white dark:hover:bg-zinc-200 text-[var(--sf-btn-text)] dark:text-zinc-950 !rounded-[5px] text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2 transition"
               >
                 <Send className="w-4 h-4" /> Send Inquiry
               </button>

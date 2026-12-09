@@ -11,6 +11,7 @@ import {
   DEFAULT_SITE_SETTINGS,
   ISiteSettingsData,
 } from "@/lib/siteSettingsDefaults";
+import { themeToCssVariables } from "@/lib/themePresets";
 
 interface StorefrontShellProps {
   children: React.ReactNode;
@@ -100,12 +101,26 @@ export default function StorefrontShell({ children }: StorefrontShellProps) {
     updateLink("shortcut icon");
   }, [isAdminRoute, siteSettings?.header?.faviconUrl]);
 
+  useEffect(() => {
+    if (isAdminRoute) return;
+    const vars = themeToCssVariables(siteSettings?.theme);
+    const root = document.documentElement;
+    Object.entries(vars).forEach(([k, v]) => {
+      root.style.setProperty(k, v);
+    });
+  }, [isAdminRoute, siteSettings?.theme]);
+
   if (isAdminRoute) {
     return <div className="min-h-screen flex flex-col flex-1">{children}</div>;
   }
 
+  const themeVars = themeToCssVariables(siteSettings?.theme);
+
   return (
-    <div className="min-h-screen flex flex-col overflow-x-clip">
+    <div
+      style={themeVars as React.CSSProperties}
+      className="min-h-screen flex flex-col overflow-x-clip bg-[var(--sf-page-bg)] dark:bg-zinc-950 transition-colors"
+    >
       <CartDrawer />
       <Navbar settings={siteSettings} isLoading={!settingsLoaded} />
       <main className="flex-1 min-w-0">{children}</main>

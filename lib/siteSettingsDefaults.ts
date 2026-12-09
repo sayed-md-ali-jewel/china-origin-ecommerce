@@ -1,4 +1,5 @@
 import { BRAND } from "./constants";
+import { DEFAULT_STOREFRONT_THEME, IStorefrontTheme } from "./themePresets";
 
 export interface INavChildItem {
   id: string;
@@ -135,9 +136,11 @@ export interface ISiteSettingsData {
     paymentMethods: IPaymentMethodLabel[];
     copyrightText: string;
   };
+  theme?: IStorefrontTheme;
 }
 
 export const DEFAULT_SITE_SETTINGS: ISiteSettingsData = {
+  theme: DEFAULT_STOREFRONT_THEME,
   homePillars: [
     {
       id: "hp-1",

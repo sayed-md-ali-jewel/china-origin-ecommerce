@@ -6,6 +6,7 @@ import { isStaffRole } from "@/lib/rbac";
 import connectToDatabase from "@/lib/db";
 import SiteSettings from "@/models/SiteSettings";
 import { DEFAULT_SITE_SETTINGS } from "@/lib/siteSettingsDefaults";
+import { DEFAULT_STOREFRONT_THEME } from "@/lib/themePresets";
 
 export const dynamic = "force-dynamic";
 
@@ -49,6 +50,10 @@ export async function GET() {
           ...(doc.footer?.socials || {}),
         },
       },
+      theme: {
+        ...DEFAULT_STOREFRONT_THEME,
+        ...(doc.theme || {}),
+      },
     };
 
     g.__siteSettingsCache = {
@@ -84,6 +89,7 @@ export async function PUT(req: Request) {
           key: "global",
           header: body.header || DEFAULT_SITE_SETTINGS.header,
           footer: body.footer || DEFAULT_SITE_SETTINGS.footer,
+          theme: body.theme || DEFAULT_STOREFRONT_THEME,
         },
       },
       { upsert: true, new: true, strict: false }
@@ -95,6 +101,7 @@ export async function PUT(req: Request) {
     return NextResponse.json({
       header: updated.header,
       footer: updated.footer,
+      theme: updated.theme || DEFAULT_STOREFRONT_THEME,
     });
   } catch (error: any) {
     console.error("PUT /api/site-settings error:", error);

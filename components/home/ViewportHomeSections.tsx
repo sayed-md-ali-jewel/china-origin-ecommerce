@@ -258,7 +258,14 @@ export function ViewportMidBannerSection() {
         </StorefrontContainer>
       ) : (
         <StorefrontContainer>
-          <div className="relative rounded-2xl overflow-hidden bg-gradient-to-r from-zinc-950 via-zinc-900 to-amber-950 text-white p-7 sm:p-11 border border-amber-900/30 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div
+            style={{
+              background:
+                "linear-gradient(90deg, #09090B 0%, #18181B 55%, color-mix(in srgb, var(--sf-accent) 45%, #09090B) 100%)",
+              borderColor: "color-mix(in srgb, var(--sf-accent) 35%, transparent)",
+            }}
+            className="relative rounded-2xl overflow-hidden text-white p-7 sm:p-11 border flex flex-col md:flex-row items-center justify-between gap-6"
+          >
             {banner?.image && (
               <>
                 <div className="absolute inset-0">
@@ -272,7 +279,13 @@ export function ViewportMidBannerSection() {
               </>
             )}
             <div className="relative z-10 space-y-3 text-center md:text-left max-w-xl">
-              <span className="sf-badge inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 uppercase tracking-widest">
+              <span
+                style={{
+                  backgroundColor: "color-mix(in srgb, var(--sf-accent) 22%, transparent)",
+                  color: "var(--sf-accent)",
+                }}
+                className="sf-badge inline-flex items-center gap-2 px-3 py-1 rounded-full uppercase tracking-widest brightness-125"
+              >
                 <Tag className="w-3.5 h-3.5" />{" "}
                 {banner?.badgeText?.trim() || "Seasonal Promotion"}
               </span>
@@ -287,7 +300,13 @@ export function ViewportMidBannerSection() {
                     return (
                       <>
                         Apply code{" "}
-                        <span className="font-semibold text-amber-300 bg-black/50 px-2 py-0.5 rounded border border-amber-500/30">
+                        <span
+                          style={{
+                            color: "var(--sf-accent)",
+                            borderColor: "color-mix(in srgb, var(--sf-accent) 40%, transparent)",
+                          }}
+                          className="font-semibold bg-black/50 px-2 py-0.5 rounded border brightness-125"
+                        >
                           LUXE15
                         </span>{" "}
                         at checkout to enjoy 15% off qualifying orders.
@@ -299,7 +318,13 @@ export function ViewportMidBannerSection() {
                     return (
                       <>
                         {before}
-                        <span className="font-semibold text-amber-300 bg-black/50 px-2 py-0.5 rounded border border-amber-500/30">
+                        <span
+                          style={{
+                            color: "var(--sf-accent)",
+                            borderColor: "color-mix(in srgb, var(--sf-accent) 40%, transparent)",
+                          }}
+                          className="font-semibold bg-black/50 px-2 py-0.5 rounded border brightness-125"
+                        >
                           {code}
                         </span>
                         {rest.join("{code}")}
@@ -312,7 +337,13 @@ export function ViewportMidBannerSection() {
                       {code && (
                         <>
                           {" "}
-                          <span className="font-semibold text-amber-300 bg-black/50 px-2 py-0.5 rounded border border-amber-500/30">
+                          <span
+                            style={{
+                              color: "var(--sf-accent)",
+                              borderColor: "color-mix(in srgb, var(--sf-accent) 40%, transparent)",
+                            }}
+                            className="font-semibold bg-black/50 px-2 py-0.5 rounded border brightness-125"
+                          >
                             {code}
                           </span>
                         </>
@@ -325,7 +356,7 @@ export function ViewportMidBannerSection() {
             <div className="relative z-10 flex items-center gap-3 flex-shrink-0">
               <Link
                 href={banner?.link || "/shop"}
-                className="sf-btn h-11 px-6 bg-amber-500 hover:bg-amber-400 text-zinc-950 uppercase tracking-wider rounded-lg inline-flex items-center transition"
+                className="sf-btn h-11 px-6 bg-[var(--sf-btn-bg)] hover:bg-[var(--sf-btn-hover)] text-[var(--sf-btn-text)] uppercase tracking-wider rounded-lg inline-flex items-center transition"
               >
                 {banner?.ctaLabel?.trim() || "Shop Now"}
               </Link>
@@ -422,13 +453,19 @@ export function ViewportWholesaleSection() {
           </>
         ) : (
           <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-10 pointer-events-none hidden lg:block">
-            <Factory className="w-full h-full text-amber-400" />
+            <Factory className="w-full h-full text-[var(--sf-accent)]" />
           </div>
         )}
 
         <StorefrontContainer className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
           <div className="lg:col-span-7 space-y-5">
-            <span className="sf-badge inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 uppercase tracking-widest">
+            <span
+              style={{
+                backgroundColor: "color-mix(in srgb, var(--sf-accent) 22%, transparent)",
+                color: "var(--sf-accent)",
+              }}
+              className="sf-badge inline-flex items-center gap-2 px-3 py-1 rounded-full uppercase tracking-widest brightness-125"
+            >
               <Layers className="w-3.5 h-3.5" />{" "}
               {activeWholesale?.badgeText?.trim() || "China-Origin Direct Wholesale"}
             </span>
@@ -446,7 +483,7 @@ export function ViewportWholesaleSection() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
               {wsFeatures.map((feat: any, fi: number) => (
                 <div key={fi} className="flex items-start gap-2.5">
-                  <CheckCircle2 className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[var(--sf-accent)] brightness-125 flex-shrink-0 mt-0.5" />
                   <span className="sf-helper text-zinc-300">
                     {feat.title && <strong className="text-white">{feat.title}</strong>}{" "}
                     {feat.text}
@@ -458,7 +495,7 @@ export function ViewportWholesaleSection() {
             <div className="pt-3 flex flex-wrap gap-3">
               <Link
                 href={activeWholesale?.link?.trim() || "/bulk-order"}
-                className="sf-btn h-11 px-6 bg-amber-500 hover:bg-amber-400 text-zinc-950 uppercase tracking-wider rounded-lg inline-flex items-center gap-2 transition"
+                className="sf-btn h-11 px-6 bg-[var(--sf-btn-bg)] hover:bg-[var(--sf-btn-hover)] text-[var(--sf-btn-text)] uppercase tracking-wider rounded-lg inline-flex items-center gap-2 transition"
               >
                 {activeWholesale?.ctaLabel?.trim() || "Open Bulk Matrix"}{" "}
                 <ArrowRight className="w-4 h-4" />
@@ -466,7 +503,7 @@ export function ViewportWholesaleSection() {
               {secCtaLabel && (
                 <Link
                   href={secCtaHref}
-                  className="sf-btn h-11 px-6 border border-zinc-700 hover:bg-zinc-800 text-white uppercase tracking-wider rounded-lg inline-flex items-center transition"
+                  className="sf-btn h-11 px-6 border border-zinc-700 hover:bg-zinc-800 hover:border-[var(--sf-accent)] text-white uppercase tracking-wider rounded-lg inline-flex items-center transition"
                 >
                   {secCtaLabel}
                 </Link>
@@ -486,13 +523,15 @@ export function ViewportWholesaleSection() {
               {wsStats.map((st: any, si: number) => (
                 <div key={si} className="flex justify-between text-zinc-300">
                   <span>{st.label}</span>
-                  <span className="font-semibold text-amber-400">{st.value}</span>
+                  <span className="font-semibold text-[var(--sf-accent)] brightness-125">
+                    {st.value}
+                  </span>
                 </div>
               ))}
             </div>
             <Link
               href={activeWholesale?.rfqCtaLink?.trim() || "/bulk-order#rfq-form"}
-              className="sf-btn w-full h-11 bg-white text-zinc-950 hover:bg-zinc-200 uppercase tracking-wider rounded-lg inline-flex items-center justify-center transition"
+              className="sf-btn w-full h-11 bg-white text-zinc-950 hover:bg-[var(--sf-accent)] hover:text-white uppercase tracking-wider rounded-lg inline-flex items-center justify-center transition"
             >
               {activeWholesale?.rfqCtaLabel?.trim() || "Request Custom RFQ"}
             </Link>
