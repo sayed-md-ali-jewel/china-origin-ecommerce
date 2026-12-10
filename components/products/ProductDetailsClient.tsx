@@ -128,7 +128,8 @@ export default function ProductDetailsClient({
         _id: c._id || `col-${i}`,
         name: c.name,
         hex: c.hex || getHex(c.name),
-        images: c.images && c.images.length > 0 ? c.images : product.images || [],
+        images:
+          c.images && c.images.length > 0 ? c.images : product.images || [],
         order: c.order ?? i,
         priceOverride: c.priceOverride,
       };
@@ -153,10 +154,10 @@ export default function ProductDetailsClient({
   }, [product.sizes]);
 
   const [selectedColor, setSelectedColor] = useState<IProductColor | null>(
-    normalizedColors[0] || null
+    normalizedColors[0] || null,
   );
   const [selectedSize, setSelectedSize] = useState<IProductSize | null>(
-    normalizedSizes.length === 1 ? normalizedSizes[0] : null
+    normalizedSizes.length === 1 ? normalizedSizes[0] : null,
   );
   const [quantity, setQuantity] = useState(1);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
@@ -166,7 +167,9 @@ export default function ProductDetailsClient({
 
   const [notifyContact, setNotifyContact] = useState("");
   const [notifySubmitted, setNotifySubmitted] = useState(false);
-  const [outOfStockNotifySize, setOutOfStockNotifySize] = useState<string | null>(null);
+  const [outOfStockNotifySize, setOutOfStockNotifySize] = useState<
+    string | null
+  >(null);
 
   const [highlightMissing, setHighlightMissing] = useState<{
     color?: boolean;
@@ -182,7 +185,7 @@ export default function ProductDetailsClient({
       ([entry]) => {
         setShowStickyMobileBar(!entry.isIntersecting);
       },
-      { threshold: 0 }
+      { threshold: 0 },
     );
     observer.observe(ctaRef.current);
     return () => observer.disconnect();
@@ -190,7 +193,8 @@ export default function ProductDetailsClient({
 
   const isAuthenticated = Boolean(session?.user);
   const isVerifiedB2B = Boolean(
-    (session?.user as any)?.role === "b2b" || (session?.user as any)?.isWholesaleApproved
+    (session?.user as any)?.role === "b2b" ||
+    (session?.user as any)?.isWholesaleApproved,
   );
 
   const [mounted, setMounted] = useState(false);
@@ -201,7 +205,7 @@ export default function ProductDetailsClient({
       ? isAuthenticated
         ? s.authIds.includes(String(product._id))
         : s.guestIds.includes(String(product._id))
-      : false
+      : false,
   );
   const toggleWishlistItem = useWishlistStore((s) => s.toggleItem);
 
@@ -212,7 +216,7 @@ export default function ProductDetailsClient({
           (m) =>
             m.colorId === selectedColor._id ||
             m.colorId === selectedColor.name ||
-            !m.colorId
+            !m.colorId,
         );
         if (colorMedia.length > 0) return colorMedia;
       }
@@ -223,8 +227,10 @@ export default function ProductDetailsClient({
       selectedColor?.images && selectedColor.images.length > 0
         ? selectedColor.images
         : product.images && product.images.length > 0
-        ? product.images
-        : ["https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=900"];
+          ? product.images
+          : [
+              "https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=900",
+            ];
 
     return imgs.map((img, i) => ({
       _id: `med-${i}`,
@@ -242,7 +248,7 @@ export default function ProductDetailsClient({
     return resolvePrice(
       product,
       selectedColor ? selectedColor._id || selectedColor.name : null,
-      selectedSize ? selectedSize.name : null
+      selectedSize ? selectedSize.name : null,
     );
   }, [product, selectedColor, selectedSize]);
 
@@ -264,7 +270,7 @@ export default function ProductDetailsClient({
       const vs = product.variantsStock.find(
         (v) =>
           v.color.toLowerCase() === selectedColor.name.toLowerCase() &&
-          v.size.toLowerCase() === sizeName.toLowerCase()
+          v.size.toLowerCase() === sizeName.toLowerCase(),
       );
       return vs ? vs.stock : 0;
     }
@@ -275,9 +281,14 @@ export default function ProductDetailsClient({
     if (!product.variants || product.variants.length === 0) return false;
     const cid = color._id || color.name;
     const colorVariants = product.variants.filter(
-      (v) => v.colorId === cid || v.colorId.toLowerCase() === color.name.toLowerCase()
+      (v) =>
+        v.colorId === cid ||
+        v.colorId.toLowerCase() === color.name.toLowerCase(),
     );
-    return colorVariants.length > 0 && colorVariants.every((v) => (v.stock || 0) <= 0);
+    return (
+      colorVariants.length > 0 &&
+      colorVariants.every((v) => (v.stock || 0) <= 0)
+    );
   };
 
   const activeVariant = useMemo<IProductVariant | undefined>(() => {
@@ -294,8 +305,8 @@ export default function ProductDetailsClient({
   const isCurrentSelectionOutOfStock = activeVariant
     ? activeVariant.stock <= 0
     : selectedSize
-    ? getSizeStock(selectedSize.name) <= 0
-    : false;
+      ? getSizeStock(selectedSize.name) <= 0
+      : false;
   const lowStockCount =
     activeVariant && activeVariant.stock > 0 && activeVariant.stock <= 5
       ? activeVariant.stock
@@ -309,7 +320,9 @@ export default function ProductDetailsClient({
     if (missing.color || missing.size) {
       setHighlightMissing(missing);
       toast.error(
-        missing.size ? "Please select your Size before adding to bag" : "Please choose a Color"
+        missing.size
+          ? "Please select your Size before adding to bag"
+          : "Please choose a Color",
       );
       return false;
     }
@@ -328,7 +341,10 @@ export default function ProductDetailsClient({
       productId: product._id,
       title: product.title,
       slug: product.slug,
-      image: selectedColor?.images?.[0] || galleryMedia[0]?.url || "/placeholder.jpg",
+      image:
+        selectedColor?.images?.[0] ||
+        galleryMedia[0]?.url ||
+        "/placeholder.jpg",
       basePrice: activePrice,
       quantity,
       size: selectedSize!.name,
@@ -339,7 +355,7 @@ export default function ProductDetailsClient({
     });
 
     toast.success(
-      `Added ${quantity}× ${product.title} (${selectedColor!.name} / ${selectedSize!.name}) to bag`
+      `Added ${quantity}× ${product.title} (${selectedColor!.name} / ${selectedSize!.name}) to bag`,
     );
   };
 
@@ -354,7 +370,10 @@ export default function ProductDetailsClient({
       productId: product._id,
       title: product.title,
       slug: product.slug,
-      image: selectedColor?.images?.[0] || galleryMedia[0]?.url || "/placeholder.jpg",
+      image:
+        selectedColor?.images?.[0] ||
+        galleryMedia[0]?.url ||
+        "/placeholder.jpg",
       basePrice: activePrice,
       quantity,
       size: selectedSize!.name,
@@ -371,7 +390,9 @@ export default function ProductDetailsClient({
     if (res.error) {
       toast.error(res.error);
     } else {
-      toast.success(res.isWishlisted ? "Saved to wishlist" : "Removed from wishlist");
+      toast.success(
+        res.isWishlisted ? "Saved to wishlist" : "Removed from wishlist",
+      );
     }
   };
 
@@ -401,8 +422,14 @@ export default function ProductDetailsClient({
     <div className="max-w-[1400px] mx-auto px-4 md:px-8 xl:px-12 py-6 lg:py-10 space-y-12">
       {/* Top Breadcrumb + Back + Share */}
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5">
-          <Link href="/" className="text-[var(--sf-subtitle)] hover:text-[var(--sf-accent)] dark:hover:text-white transition-colors">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          <Link
+            href="/"
+            className="text-[var(--sf-subtitle)] hover:text-[var(--sf-accent)] dark:hover:text-white transition-colors"
+          >
             Home
           </Link>
           <ChevronRight className="h-3.5 w-3.5 text-[var(--sf-subtitle)] opacity-60" />
@@ -456,12 +483,14 @@ export default function ProductDetailsClient({
                   onClick={handleCopyShareLink}
                   className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs hover:bg-zinc-50 dark:hover:bg-zinc-800"
                 >
-                  {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : null}
+                  {copiedLink ? (
+                    <Check className="h-3.5 w-3.5 text-emerald-600" />
+                  ) : null}
                   Copy link
                 </button>
                 <a
                   href={`https://wa.me/?text=${encodeURIComponent(
-                    `${product.title} — ${typeof window !== "undefined" ? window.location.href : ""}`
+                    `${product.title} — ${typeof window !== "undefined" ? window.location.href : ""}`,
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -471,7 +500,7 @@ export default function ProductDetailsClient({
                 </a>
                 <a
                   href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-                    typeof window !== "undefined" ? window.location.href : ""
+                    typeof window !== "undefined" ? window.location.href : "",
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -515,7 +544,11 @@ export default function ProductDetailsClient({
                 >
                   <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
                   <span className="font-bold text-zinc-900 dark:text-zinc-100">
-                    {((product as any).ratings?.average || (product as any).rating || 5.0).toFixed(1)}
+                    {(
+                      (product as any).ratings?.average ||
+                      (product as any).rating ||
+                      5.0
+                    ).toFixed(1)}
                   </span>
                   <span>({initialReviews.length} reviews)</span>
                 </a>
@@ -546,7 +579,8 @@ export default function ProductDetailsClient({
                   </span>
                 </span>
                 <span className="text-[11px] text-zinc-400">
-                  {normalizedColors.length} color{normalizedColors.length === 1 ? "" : "s"}
+                  {normalizedColors.length} color
+                  {normalizedColors.length === 1 ? "" : "s"}
                 </span>
               </div>
 
@@ -641,13 +675,17 @@ export default function ProductDetailsClient({
                         setOutOfStockNotifySize(null);
                         setHighlightMissing((p) => ({ ...p, size: false }));
                       }}
-                      title={oos ? "Out of stock — click to notify me" : `Select size ${sz.name}`}
+                      title={
+                        oos
+                          ? "Out of stock — click to notify me"
+                          : `Select size ${sz.name}`
+                      }
                       className={`min-h-[44px] min-w-[52px] rounded-xl border px-3.5 text-xs font-bold transition-all ${
                         oos
                           ? "border-dashed border-zinc-200 bg-zinc-50 text-zinc-400 line-through hover:border-amber-400 dark:border-zinc-800 dark:bg-zinc-900"
                           : active
-                          ? "border-[var(--sf-tab-active-bg)] bg-[var(--sf-tab-active-bg)] text-[var(--sf-tab-active-text)] shadow-sm dark:border-white dark:bg-white dark:text-zinc-950"
-                          : "border-[var(--sf-border)] bg-[var(--sf-surface-bg)] text-[var(--sf-title)] hover:border-[var(--sf-accent)] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                            ? "border-[var(--sf-tab-active-bg)] bg-[var(--sf-tab-active-bg)] text-[var(--sf-tab-active-text)] shadow-sm dark:border-white dark:bg-white dark:text-zinc-950"
+                            : "border-[var(--sf-border)] bg-[var(--sf-surface-bg)] text-[var(--sf-title)] hover:border-[var(--sf-accent)] dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
                       }`}
                     >
                       {sz.name}
@@ -664,7 +702,8 @@ export default function ProductDetailsClient({
 
               {lowStockCount !== null && (
                 <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">
-                  Only {lowStockCount} left in {selectedColor?.name} / {selectedSize?.name}
+                  Only {lowStockCount} left in {selectedColor?.name} /{" "}
+                  {selectedSize?.name}
                 </p>
               )}
 
@@ -673,13 +712,15 @@ export default function ProductDetailsClient({
                 <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs space-y-2 dark:border-amber-900/50 dark:bg-amber-950/20">
                   {notifySubmitted ? (
                     <p className="font-semibold text-emerald-700 dark:text-emerald-400">
-                      We&apos;ll notify you as soon as size {outOfStockNotifySize} is restocked!
+                      We&apos;ll notify you as soon as size{" "}
+                      {outOfStockNotifySize} is restocked!
                     </p>
                   ) : (
                     <>
                       <p className="font-semibold text-zinc-800 dark:text-zinc-200 flex items-center gap-1.5">
                         <Bell className="h-3.5 w-3.5 text-amber-600" />
-                        Size {outOfStockNotifySize} is out of stock. Notify me when available:
+                        Size {outOfStockNotifySize} is out of stock. Notify me
+                        when available:
                       </p>
                       <div className="flex gap-2">
                         <input
@@ -694,7 +735,9 @@ export default function ProductDetailsClient({
                           onClick={() => {
                             if (!notifyContact.trim()) return;
                             setNotifySubmitted(true);
-                            toast.success(`Restock alert set for size ${outOfStockNotifySize}`);
+                            toast.success(
+                              `Restock alert set for size ${outOfStockNotifySize}`,
+                            );
                           }}
                           className="h-9 rounded-lg bg-zinc-950 px-3.5 text-xs font-semibold text-white dark:bg-white dark:text-zinc-950"
                         >
@@ -748,14 +791,18 @@ export default function ProductDetailsClient({
                 <button
                   type="button"
                   onClick={handleToggleWishlist}
-                  aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
+                  aria-label={
+                    isWishlisted ? "Remove from wishlist" : "Add to wishlist"
+                  }
                   className={`inline-flex h-12 w-12 items-center justify-center rounded-xl border transition-all active:scale-95 ${
                     isWishlisted
                       ? "border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-900/60 dark:bg-rose-950/30"
                       : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300"
                   }`}
                 >
-                  <Heart className={`h-5 w-5 ${isWishlisted ? "fill-current" : ""}`} />
+                  <Heart
+                    className={`h-5 w-5 ${isWishlisted ? "fill-current" : ""}`}
+                  />
                 </button>
               </div>
 
@@ -804,40 +851,6 @@ export default function ProductDetailsClient({
         </div>
       </div>
 
-      {/* B2B / Wholesale Panel */}
-      {hasBulk && (
-        <BulkPricingPanel
-          isVerifiedB2B={isVerifiedB2B}
-          moq={product.moq || 25}
-          sizeSetPacks={(product as any).sizeSetPacks}
-          retailPrice={activePrice}
-          bulkTiers={product.bulkTiers}
-          bulkPricing={product.bulkPricing}
-          productId={product._id}
-          onAddBulkOrder={(bulkQty, unitPrice) => {
-            if (!selectedColor || !selectedSize) {
-              toast.error("Please select a color and size first");
-              return;
-            }
-            addItem({
-              productId: product._id,
-              title: product.title,
-              slug: product.slug,
-              image:
-                selectedColor.images?.[0] || galleryMedia[0]?.url || "/placeholder.jpg",
-              basePrice: unitPrice,
-              quantity: bulkQty,
-              size: selectedSize.name,
-              color: selectedColor.name,
-              moq: product.moq || 1,
-              bulkPricing: product.bulkPricing || [],
-              isBulkAvailable: true,
-            });
-            toast.success(`Added ${bulkQty} pcs wholesale order to bag`);
-          }}
-        />
-      )}
-
       {/* Complete the Look / Frequently Bought Together */}
       <FrequentlyBoughtTogether
         currentProduct={product}
@@ -854,11 +867,13 @@ export default function ProductDetailsClient({
               item._id === product._id
                 ? activePrice
                 : item.salePrice && item.salePrice > 0
-                ? item.salePrice
-                : item.basePrice || item.price || 0;
+                  ? item.salePrice
+                  : item.basePrice || item.price || 0;
             const p =
               appliedDiscountPercent > 0
-                ? Math.round(rawPrice * (1 - appliedDiscountPercent / 100) * 100) / 100
+                ? Math.round(
+                    rawPrice * (1 - appliedDiscountPercent / 100) * 100,
+                  ) / 100
                 : rawPrice;
             const col =
               item._id === product._id
@@ -889,16 +904,60 @@ export default function ProductDetailsClient({
               fbtDiscountPercent: appliedDiscountPercent,
             });
           });
-          toast.success(`Added ${bundleItems.length} items to your shopping bag`);
+          toast.success(
+            `Added ${bundleItems.length} items to your shopping bag`,
+          );
         }}
       />
+
+      {/* B2B / Wholesale Panel */}
+      {hasBulk && (
+        <BulkPricingPanel
+          isVerifiedB2B={isVerifiedB2B}
+          moq={product.moq || 25}
+          sizeSetPacks={(product as any).sizeSetPacks}
+          retailPrice={activePrice}
+          bulkTiers={product.bulkTiers}
+          bulkPricing={product.bulkPricing}
+          productId={product._id}
+          onAddBulkOrder={(bulkQty, unitPrice) => {
+            if (!selectedColor || !selectedSize) {
+              toast.error("Please select a color and size first");
+              return;
+            }
+            addItem({
+              productId: product._id,
+              title: product.title,
+              slug: product.slug,
+              image:
+                selectedColor.images?.[0] ||
+                galleryMedia[0]?.url ||
+                "/placeholder.jpg",
+              basePrice: unitPrice,
+              quantity: bulkQty,
+              size: selectedSize.name,
+              color: selectedColor.name,
+              moq: product.moq || 1,
+              bulkPricing: product.bulkPricing || [],
+              isBulkAvailable: true,
+            });
+            toast.success(`Added ${bulkQty} pcs wholesale order to bag`);
+          }}
+        />
+      )}
 
       {/* Customer Reviews */}
       <ReviewsSection
         productId={product._id}
         initialReviews={initialReviews}
-        averageRating={(product as any).ratings?.average || (product as any).rating || 5.0}
-        reviewCount={(product as any).ratings?.count || (product as any).numReviews || initialReviews.length}
+        averageRating={
+          (product as any).ratings?.average || (product as any).rating || 5.0
+        }
+        reviewCount={
+          (product as any).ratings?.count ||
+          (product as any).numReviews ||
+          initialReviews.length
+        }
       />
 
       {/* You May Also Admire (5 per row on 1400px desktop) */}
@@ -960,7 +1019,9 @@ export default function ProductDetailsClient({
                 <p className="text-xs font-bold text-[var(--sf-title)] dark:text-white">
                   {item.title}
                 </p>
-                <p className="text-[11px] text-[var(--sf-subtitle)] dark:text-zinc-400">{item.desc}</p>
+                <p className="text-[11px] text-[var(--sf-subtitle)] dark:text-zinc-400">
+                  {item.desc}
+                </p>
               </div>
             </div>
           );
@@ -973,11 +1034,13 @@ export default function ProductDetailsClient({
         onClose={() => setSizeGuideOpen(false)}
         category={product.category}
         fitGuide={(product as any).fitGuide}
-        customSizeGuide={(product as any).resolvedSizeGuide || (product as any).customSizeGuide}
+        customSizeGuide={
+          (product as any).resolvedSizeGuide || (product as any).customSizeGuide
+        }
         availableSizes={normalizedSizes.map((s) => s.name)}
         onApplySuggestedSize={(szName) => {
           const match = normalizedSizes.find(
-            (s) => s.name.toLowerCase() === szName.toLowerCase()
+            (s) => s.name.toLowerCase() === szName.toLowerCase(),
           );
           if (match) setSelectedSize(match);
         }}
