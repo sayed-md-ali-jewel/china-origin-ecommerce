@@ -54,6 +54,19 @@ export async function GET() {
         ...DEFAULT_STOREFRONT_THEME,
         ...(doc.theme || {}),
       },
+      productPage: {
+        showDeliveryExchange:
+          doc.productPage?.showDeliveryExchange !== undefined
+            ? Boolean(doc.productPage.showDeliveryExchange)
+            : true,
+        deliveryExchangeNote: doc.productPage?.deliveryExchangeNote || "",
+      },
+      shipping: {
+        insideDhakaFee: doc.shipping?.insideDhakaFee ?? 60,
+        outsideDhakaFee: doc.shipping?.outsideDhakaFee ?? 120,
+        expressFee: doc.shipping?.expressFee ?? 150,
+        freeShippingThreshold: doc.shipping?.freeShippingThreshold ?? 2500,
+      },
     };
 
     g.__siteSettingsCache = {
@@ -82,16 +95,26 @@ export async function PUT(req: Request) {
     const body = await req.json();
     await connectToDatabase();
 
+    const updatePayload: Record<string, any> = {
+      key: "global",
+      header: body.header || DEFAULT_SITE_SETTINGS.header,
+      footer: body.footer || DEFAULT_SITE_SETTINGS.footer,
+      theme: body.theme || DEFAULT_STOREFRONT_THEME,
+      productPage: body.productPage || DEFAULT_SITE_SETTINGS.productPage,
+    };
+
+    if (body.shipping) {
+      updatePayload["shipping.insideDhakaFee"] = Number(body.shipping.insideDhakaFee ?? 60);
+      updatePayload["shipping.outsideDhakaFee"] = Number(body.shipping.outsideDhakaFee ?? 120);
+      updatePayload["shipping.expressFee"] = Number(body.shipping.expressFee ?? 150);
+      updatePayload["shipping.freeShippingThreshold"] = Number(
+        body.shipping.freeShippingThreshold ?? 2500
+      );
+    }
+
     const updated = await SiteSettings.findOneAndUpdate(
       { key: "global" },
-      {
-        $set: {
-          key: "global",
-          header: body.header || DEFAULT_SITE_SETTINGS.header,
-          footer: body.footer || DEFAULT_SITE_SETTINGS.footer,
-          theme: body.theme || DEFAULT_STOREFRONT_THEME,
-        },
-      },
+      { $set: updatePayload },
       { upsert: true, new: true, strict: false }
     ).lean();
 
@@ -102,6 +125,8 @@ export async function PUT(req: Request) {
       header: updated.header,
       footer: updated.footer,
       theme: updated.theme || DEFAULT_STOREFRONT_THEME,
+      productPage: updated.productPage || DEFAULT_SITE_SETTINGS.productPage,
+      shipping: updated.shipping || DEFAULT_SITE_SETTINGS.shipping,
     });
   } catch (error: any) {
     console.error("PUT /api/site-settings error:", error);

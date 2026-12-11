@@ -12,7 +12,8 @@ export default async function AdminPOSPage() {
 
   const [products, customers, orders] = await Promise.all([
     Product.find({ isActive: { $ne: false } })
-      .select("title slug styleId images category subCategory price basePrice salePrice variants variantsStock colors")
+      .select("title slug styleId images category subCategory price basePrice salePrice variants variantsStock colors createdAt")
+      .sort({ createdAt: -1 })
       .lean(),
     User.find({ $or: [{ accountType: "wholesale" }, { wholesaleStatus: "approved" }] })
       .select("name email phone businessName")

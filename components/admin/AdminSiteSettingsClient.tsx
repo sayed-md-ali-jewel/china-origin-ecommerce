@@ -41,6 +41,7 @@ import {
   RotateCcw,
   Layers,
   Palette,
+  Package,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -49,7 +50,7 @@ export default function AdminSiteSettingsClient() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<
-    "header" | "menus" | "footer" | "highlights" | "theme"
+    "header" | "menus" | "footer" | "highlights" | "productPage" | "theme"
   >("header");
   const [uploadingField, setUploadingField] = useState<string | null>(null);
   const [dragNavIdx, setDragNavIdx] = useState<number | null>(null);
@@ -533,6 +534,7 @@ export default function AdminSiteSettingsClient() {
             { id: "menus", label: `Navigation Menus (${settings.header.navItems.length})`, icon: MenuIcon },
             { id: "footer", label: `Footer & Columns (${settings.footer.columns.length})`, icon: PanelBottom },
             { id: "highlights", label: `Homepage Highlights (${(settings.homePillars || DEFAULT_SITE_SETTINGS.homePillars || []).length})`, icon: Layout },
+            { id: "productPage", label: "Product & Shipping", icon: Package },
             { id: "theme", label: "Theme & Colors", icon: Palette },
           ].map((tab) => {
             const Icon = tab.icon;
@@ -2805,7 +2807,154 @@ export default function AdminSiteSettingsClient() {
         );
       })()}
 
-      {/* TAB 5: THEME & COLORS */}
+      {/* TAB 5: PRODUCT PAGE & SHIPPING */}
+      {activeTab === "productPage" && (
+        <AdminCard className="p-5 space-y-5">
+          <div className="border-b border-slate-100 dark:border-zinc-800 pb-3">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-100 flex items-center gap-2">
+              <Package className="w-4 h-4 text-indigo-600" />
+              Single Product Page &amp; Shipping Settings
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Control the Delivery &amp; Exchange tab visibility and manage backend shipping rates &amp; free shipping threshold.
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between gap-4 p-4 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950/40">
+            <div>
+              <p className="text-xs font-bold text-slate-900 dark:text-zinc-100">
+                Show &ldquo;Delivery &amp; Exchange&rdquo; Tab on Product Page
+              </p>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Toggle whether the Delivery &amp; Exchange tab appears in the horizontal product details bar.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                setSettings((prev) => ({
+                  ...prev,
+                  productPage: {
+                    ...(prev.productPage || { showDeliveryExchange: true }),
+                    showDeliveryExchange:
+                      prev.productPage?.showDeliveryExchange === false,
+                  },
+                }))
+              }
+              className={`h-8 px-4 rounded-full text-xs font-bold transition-colors ${
+                settings.productPage?.showDeliveryExchange !== false
+                  ? "bg-indigo-600 text-white"
+                  : "bg-slate-200 text-slate-600 dark:bg-zinc-800 dark:text-zinc-400"
+              }`}
+            >
+              {settings.productPage?.showDeliveryExchange !== false ? "Visible" : "Hidden"}
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <AdminField label="Free Shipping Threshold (৳)">
+              <input
+                type="number"
+                min={0}
+                value={settings.shipping?.freeShippingThreshold ?? 2500}
+                onChange={(e) =>
+                  setSettings((prev) => ({
+                    ...prev,
+                    shipping: {
+                      insideDhakaFee: prev.shipping?.insideDhakaFee ?? 60,
+                      outsideDhakaFee: prev.shipping?.outsideDhakaFee ?? 120,
+                      expressFee: prev.shipping?.expressFee ?? 150,
+                      freeShippingThreshold: Number(e.target.value) || 0,
+                    },
+                  }))
+                }
+                className="h-9 w-full rounded-lg border border-slate-200 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-900"
+              />
+            </AdminField>
+
+            <AdminField label="Inside Dhaka Fee (৳)">
+              <input
+                type="number"
+                min={0}
+                value={settings.shipping?.insideDhakaFee ?? 60}
+                onChange={(e) =>
+                  setSettings((prev) => ({
+                    ...prev,
+                    shipping: {
+                      insideDhakaFee: Number(e.target.value) || 0,
+                      outsideDhakaFee: prev.shipping?.outsideDhakaFee ?? 120,
+                      expressFee: prev.shipping?.expressFee ?? 150,
+                      freeShippingThreshold: prev.shipping?.freeShippingThreshold ?? 2500,
+                    },
+                  }))
+                }
+                className="h-9 w-full rounded-lg border border-slate-200 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-900"
+              />
+            </AdminField>
+
+            <AdminField label="Outside Dhaka Fee (৳)">
+              <input
+                type="number"
+                min={0}
+                value={settings.shipping?.outsideDhakaFee ?? 120}
+                onChange={(e) =>
+                  setSettings((prev) => ({
+                    ...prev,
+                    shipping: {
+                      insideDhakaFee: prev.shipping?.insideDhakaFee ?? 60,
+                      outsideDhakaFee: Number(e.target.value) || 0,
+                      expressFee: prev.shipping?.expressFee ?? 150,
+                      freeShippingThreshold: prev.shipping?.freeShippingThreshold ?? 2500,
+                    },
+                  }))
+                }
+                className="h-9 w-full rounded-lg border border-slate-200 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-900"
+              />
+            </AdminField>
+
+            <AdminField label="Express Delivery Fee (৳)">
+              <input
+                type="number"
+                min={0}
+                value={settings.shipping?.expressFee ?? 150}
+                onChange={(e) =>
+                  setSettings((prev) => ({
+                    ...prev,
+                    shipping: {
+                      insideDhakaFee: prev.shipping?.insideDhakaFee ?? 60,
+                      outsideDhakaFee: prev.shipping?.outsideDhakaFee ?? 120,
+                      expressFee: Number(e.target.value) || 0,
+                      freeShippingThreshold: prev.shipping?.freeShippingThreshold ?? 2500,
+                    },
+                  }))
+                }
+                className="h-9 w-full rounded-lg border border-slate-200 px-3 text-xs dark:border-zinc-700 dark:bg-zinc-900"
+              />
+            </AdminField>
+          </div>
+
+          <AdminField label="Custom Delivery & Exchange Text (Optional — leave blank to auto-generate from shipping rates)">
+            <textarea
+              rows={3}
+              value={settings.productPage?.deliveryExchangeNote || ""}
+              onChange={(e) =>
+                setSettings((prev) => ({
+                  ...prev,
+                  productPage: {
+                    showDeliveryExchange:
+                      prev.productPage?.showDeliveryExchange !== false,
+                    deliveryExchangeNote: e.target.value,
+                  },
+                }))
+              }
+              placeholder="e.g. Inside Dhaka delivery in 24-48 hours..."
+              className="w-full rounded-lg border border-slate-200 p-3 text-xs dark:border-zinc-700 dark:bg-zinc-900"
+            />
+          </AdminField>
+        </AdminCard>
+      )}
+
+      {/* TAB 6: THEME & COLORS */}
       {activeTab === "theme" && (
         <AdminThemeSettingsTab
           theme={settings.theme}

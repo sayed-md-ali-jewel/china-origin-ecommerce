@@ -12,7 +12,7 @@ export default async function AdminProductTypesPage() {
   await ensureDefaultDepartments();
 
   const [productTypes, departments] = await Promise.all([
-    ProductType.find({}).sort({ order: 1, name: 1 }).lean(),
+    ProductType.find({}).sort({ createdAt: -1 }).lean(),
     Department.find({}).sort({ order: 1, name: 1 }).select("name slug").lean(),
   ]);
 

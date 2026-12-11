@@ -29,6 +29,7 @@ interface AdminProductsClientProps {
   productTypes: string[];
   selectedSubCategory?: string;
   selectedCategory?: string;
+  selectedSort?: string;
   searchQuery?: string;
   totalProducts: number;
 }
@@ -165,6 +166,7 @@ export default function AdminProductsClient({
   productTypes,
   selectedSubCategory = "",
   selectedCategory = "",
+  selectedSort = "newest",
   searchQuery = "",
   totalProducts,
 }: AdminProductsClientProps) {
@@ -197,6 +199,7 @@ export default function AdminProductsClient({
     search?: string;
     category?: string;
     subCategory?: string;
+    sort?: string;
   }) => {
     const params = new URLSearchParams();
     const nextSearch = overrides.search !== undefined ? overrides.search : searchText;
@@ -204,10 +207,13 @@ export default function AdminProductsClient({
       overrides.category !== undefined ? overrides.category : selectedCategory;
     const nextSub =
       overrides.subCategory !== undefined ? overrides.subCategory : selectedSubCategory;
+    const nextSort =
+      overrides.sort !== undefined ? overrides.sort : selectedSort;
 
     if (nextSearch.trim()) params.set("search", nextSearch.trim());
     if (nextCat && nextCat !== "all") params.set("category", nextCat);
     if (nextSub && nextSub !== "all") params.set("subCategory", nextSub);
+    if (nextSort && nextSort !== "newest") params.set("sort", nextSort);
     const qs = params.toString();
     router.push(qs ? `/admin/products?${qs}` : "/admin/products");
   };
@@ -467,39 +473,38 @@ export default function AdminProductsClient({
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               placeholder="Search title, SKU, or brand..."
-              className="w-full h-10 pl-9 pr-3 rounded-[4px] bg-white dark:bg-zinc-900 border border-[#E8EAEF] dark:border-zinc-700 text-[13px] text-[#111827] dark:text-zinc-100 placeholder:text-[#6B7280] focus:border-indigo-500 focus:outline-none transition-colors"
+              className="w-full h-9 pl-9 pr-4 !rounded-full bg-white dark:bg-zinc-900 border border-[#E8EAEF] dark:border-zinc-700 text-[13px] text-[#111827] dark:text-zinc-100 placeholder:text-[#6B7280] focus:border-indigo-500 focus:outline-none transition-colors"
             />
           </form>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           {/* Select All Control */}
           <button
             type="button"
             onClick={toggleSelectAll}
-            className="inline-flex items-center gap-2 h-10 px-3 rounded-[4px] border border-[#E8EAEF] dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-[#F9FAFB] dark:hover:bg-zinc-800 text-[12px] font-semibold text-[#374151] dark:text-zinc-200 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            className="inline-flex items-center gap-2 h-9 px-3.5 !rounded-full border border-[#E8EAEF] dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-[#F9FAFB] dark:hover:bg-zinc-800 text-[12px] font-semibold text-[#374151] dark:text-zinc-200 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
           >
             <span
-              className={`w-5 h-5 rounded-[4px] border-[1.5px] inline-flex items-center justify-center transition-colors ${
+              className={`w-4 h-4 rounded-full border-[1.5px] inline-flex items-center justify-center transition-colors ${
                 allSelected
                   ? "bg-indigo-600 border-indigo-600 text-white"
                   : "bg-slate-50/80 dark:bg-zinc-900 border-slate-300 dark:border-zinc-600"
               }`}
             >
-              {allSelected && <Check className="w-3.5 h-3.5 stroke-[2.75]" />}
+              {allSelected && <Check className="w-3 h-3 stroke-[2.75]" />}
             </span>
             <span>Select All</span>
           </button>
 
           {/* Department Dropdown */}
-          <div className="min-w-[168px] shrink-0">
+          <div className="w-auto shrink-0">
             <ModernSelect
               value={selectedCategory ? selectedCategory.toLowerCase() : "all"}
               onChange={(val: string) => navigateWithFilters({ category: val })}
               ariaLabel="Filter by department"
               align="right"
-              className="w-full"
-              triggerClassName="h-10 !rounded-[4px]"
+              triggerClassName="h-9 !rounded-full px-4"
               options={[
                 { value: "all", label: "All Departments" },
                 { value: "men", label: "Men" },
@@ -512,14 +517,13 @@ export default function AdminProductsClient({
           </div>
 
           {/* Product Type Dropdown */}
-          <div className="min-w-[180px] shrink-0">
+          <div className="w-auto shrink-0">
             <ModernSelect
               value={selectedSubCategory || "all"}
               onChange={(val: string) => navigateWithFilters({ subCategory: val })}
               ariaLabel="Filter by product type"
               align="right"
-              className="w-full"
-              triggerClassName="h-10 !rounded-[4px]"
+              triggerClassName="h-9 !rounded-full px-4"
               options={[
                 { value: "all", label: "All Product Types" },
                 ...productTypes.map((t) => ({ value: t, label: t })),
@@ -527,27 +531,45 @@ export default function AdminProductsClient({
             />
           </div>
 
+          {/* Sort By Dropdown */}
+          <div className="w-auto shrink-0">
+            <ModernSelect
+              value={selectedSort || "newest"}
+              onChange={(val: string) => navigateWithFilters({ sort: val })}
+              ariaLabel="Sort products"
+              align="right"
+              triggerClassName="h-9 !rounded-full px-4"
+              options={[
+                { value: "newest", label: "Sort: Newest (Desc)" },
+                { value: "oldest", label: "Sort: Oldest (Asc)" },
+                { value: "price-desc", label: "Price: High to Low" },
+                { value: "price-asc", label: "Price: Low to High" },
+                { value: "title-asc", label: "Title: A–Z" },
+              ]}
+            />
+          </div>
+
           {/* Segmented Grid / Table View Toggle */}
-          <div className="inline-flex items-center h-10 rounded-[4px] border border-[#E8EAEF] dark:border-zinc-700 bg-slate-100 dark:bg-zinc-800 p-1">
+          <div className="inline-flex items-center h-9 !rounded-full border border-[#E8EAEF] dark:border-zinc-700 bg-slate-100 dark:bg-zinc-800 p-1">
             <button
               type="button"
               onClick={() => setViewMode("grid")}
               title="Grid View"
               aria-label="Grid View"
-              className={`w-8 h-8 inline-flex items-center justify-center rounded-[4px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+              className={`w-7 h-7 inline-flex items-center justify-center !rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
                 viewMode === "grid"
                   ? "bg-white dark:bg-zinc-900 text-indigo-600 border border-[#E8EAEF] dark:border-zinc-700"
                   : "text-[#6B7280] hover:text-[#111827] dark:text-zinc-400"
               }`}
             >
-              <LayoutGrid className="w-4 h-4" />
+              <LayoutGrid className="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
               onClick={() => setViewMode("table")}
               title="List View"
               aria-label="List View"
-              className={`w-8 h-8 inline-flex items-center justify-center rounded-[4px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+              className={`w-7 h-7 inline-flex items-center justify-center !rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
                 viewMode === "table"
                   ? "bg-white dark:bg-zinc-900 text-indigo-600 border border-[#E8EAEF] dark:border-zinc-700"
                   : "text-[#6B7280] hover:text-[#111827] dark:text-zinc-400"

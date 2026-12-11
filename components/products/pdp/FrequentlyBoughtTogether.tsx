@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { IProduct } from "@/types";
 import { formatBDT } from "./formatBDT";
+import { useSiteSettings } from "@/components/layout/StorefrontShell";
 
 interface FrequentlyBoughtTogetherProps {
   currentProduct: IProduct;
@@ -28,6 +29,8 @@ export function FrequentlyBoughtTogether({
   bundleDiscountPercent = 0,
   onAddBundle,
 }: FrequentlyBoughtTogetherProps) {
+  const siteSettings = useSiteSettings();
+  const freeThreshold = siteSettings.shipping?.freeShippingThreshold ?? 2500;
   const bundleItems = companions
     .filter((p) => p._id !== currentProduct._id)
     .slice(0, 3);
@@ -199,18 +202,20 @@ export function FrequentlyBoughtTogether({
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 text-[11px] text-[var(--sf-subtitle)] dark:text-zinc-400">
-              <Truck className="h-3.5 w-3.5 text-[var(--sf-accent)] shrink-0" />
-              {combinedTotal >= 2500 ? (
-                <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-                  Free nationwide delivery unlocked!
-                </span>
-              ) : (
-                <span>
-                  Add {formatBDT(2500 - combinedTotal)} more for free delivery
-                </span>
-              )}
-            </div>
+            {freeThreshold > 0 && (
+              <div className="flex items-center gap-1.5 text-[11px] text-[var(--sf-subtitle)] dark:text-zinc-400">
+                <Truck className="h-3.5 w-3.5 text-[var(--sf-accent)] shrink-0" />
+                {combinedTotal >= freeThreshold ? (
+                  <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                    Free nationwide delivery unlocked!
+                  </span>
+                ) : (
+                  <span>
+                    Add {formatBDT(freeThreshold - combinedTotal)} more for free delivery
+                  </span>
+                )}
+              </div>
+            )}
 
             <button
               type="button"

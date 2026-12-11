@@ -45,6 +45,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
   }
 
   let sortObj: any = { createdAt: -1 };
+  if (sort === "oldest") sortObj = { createdAt: 1 };
   if (sort === "price-asc") sortObj = { price: 1 };
   if (sort === "price-desc") sortObj = { price: -1 };
   if (sort === "title-asc") sortObj = { title: 1 };
@@ -71,11 +72,13 @@ export default async function AdminProductsPage({ searchParams }: Props) {
     const nextCat = overrides.category !== undefined ? String(overrides.category) : category;
     const nextSub =
       overrides.subCategory !== undefined ? String(overrides.subCategory) : subCategory;
+    const nextSort = overrides.sort !== undefined ? String(overrides.sort) : sort;
     const nextPage = overrides.page !== undefined ? String(overrides.page) : "1";
 
     if (nextSearch) params.set("search", nextSearch);
     if (nextCat && nextCat !== "all") params.set("category", nextCat);
     if (nextSub && nextSub !== "all") params.set("subCategory", nextSub);
+    if (nextSort && nextSort !== "newest") params.set("sort", nextSort);
     if (nextPage && nextPage !== "1") params.set("page", nextPage);
     const qs = params.toString();
     return qs ? `/admin/products?${qs}` : "/admin/products";
@@ -103,6 +106,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
           productTypes={productTypes}
           selectedSubCategory={subCategory}
           selectedCategory={category}
+          selectedSort={sort}
           searchQuery={search}
           totalProducts={totalProducts}
         />

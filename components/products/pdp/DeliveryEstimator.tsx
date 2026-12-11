@@ -4,19 +4,24 @@ import React, { useMemo, useState } from "react";
 import { Truck, RotateCcw, MapPin, Banknote, Smartphone, CreditCard } from "lucide-react";
 import { formatBDT } from "./formatBDT";
 import { ModernSelect } from "@/components/ui/ModernSelect";
+import { useSiteSettings } from "@/components/layout/StorefrontShell";
 
 const DISTRICTS = [
-  { id: "dhaka", label: "Dhaka Metro", fee: 60, minDays: 1, maxDays: 2, etaLabel: "24–48 hrs" },
-  { id: "chattogram", label: "Chattogram", fee: 120, minDays: 2, maxDays: 3, etaLabel: "2–3 business days" },
-  { id: "sylhet", label: "Sylhet", fee: 120, minDays: 2, maxDays: 3, etaLabel: "2–3 business days" },
-  { id: "rajshahi", label: "Rajshahi", fee: 120, minDays: 2, maxDays: 3, etaLabel: "2–3 business days" },
-  { id: "khulna", label: "Khulna", fee: 120, minDays: 2, maxDays: 3, etaLabel: "2–3 business days" },
-  { id: "nationwide", label: "Other Nationwide", fee: 120, minDays: 2, maxDays: 4, etaLabel: "2–4 business days" },
+  { id: "dhaka", label: "Dhaka Metro", isDhaka: true, minDays: 1, maxDays: 2, etaLabel: "24–48 hrs" },
+  { id: "chattogram", label: "Chattogram", isDhaka: false, minDays: 2, maxDays: 3, etaLabel: "2–3 business days" },
+  { id: "sylhet", label: "Sylhet", isDhaka: false, minDays: 2, maxDays: 3, etaLabel: "2–3 business days" },
+  { id: "rajshahi", label: "Rajshahi", isDhaka: false, minDays: 2, maxDays: 3, etaLabel: "2–3 business days" },
+  { id: "khulna", label: "Khulna", isDhaka: false, minDays: 2, maxDays: 3, etaLabel: "2–3 business days" },
+  { id: "nationwide", label: "Other Nationwide", isDhaka: false, minDays: 2, maxDays: 4, etaLabel: "2–4 business days" },
 ];
 
 export function DeliveryEstimator() {
+  const siteSettings = useSiteSettings();
+  const insideDhakaFee = siteSettings.shipping?.insideDhakaFee ?? 60;
+  const outsideDhakaFee = siteSettings.shipping?.outsideDhakaFee ?? 120;
   const [districtId, setDistrictId] = useState("dhaka");
   const selected = DISTRICTS.find((d) => d.id === districtId) || DISTRICTS[0];
+  const selectedFee = selected.isDhaka ? insideDhakaFee : outsideDhakaFee;
 
   const etaRange = useMemo(() => {
     const start = new Date();
@@ -50,7 +55,7 @@ export function DeliveryEstimator() {
           <Truck className="h-4 w-4 text-zinc-700 dark:text-zinc-300 shrink-0 mt-0.5" />
           <div>
             <p className="font-semibold text-zinc-900 dark:text-zinc-100">
-              Fast Dispatch · {selected.label}: {formatBDT(selected.fee)} ({selected.etaLabel})
+              Fast Dispatch · {selected.label}: {formatBDT(selectedFee)} ({selected.etaLabel})
             </p>
             <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
               Estimated arrival: <strong className="text-zinc-700 dark:text-zinc-200">{etaRange}</strong>

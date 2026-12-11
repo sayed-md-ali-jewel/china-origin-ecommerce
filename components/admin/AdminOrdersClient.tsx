@@ -80,6 +80,7 @@ export default function AdminOrdersClient({
   );
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [filterPayment, setFilterPayment] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<"newest" | "oldest" | "total-desc" | "total-asc">("newest");
   const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   // Bulk Courier Booking State
@@ -153,7 +154,7 @@ export default function AdminOrdersClient({
 
   const filteredOrders = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return orders.filter((o) => {
+    const list = orders.filter((o) => {
       if (filterType !== "all" && o.orderType !== filterType) return false;
       if (filterStatus !== "all" && o.orderStatus !== filterStatus)
         return false;
@@ -176,7 +177,15 @@ export default function AdminOrdersClient({
       }
       return true;
     });
-  }, [orders, search, filterType, filterStatus, filterPayment]);
+    return [...list].sort((a, b) => {
+      if (sortBy === "oldest") {
+        return new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime();
+      }
+      if (sortBy === "total-desc") return Number(b.totalPrice || 0) - Number(a.totalPrice || 0);
+      if (sortBy === "total-asc") return Number(a.totalPrice || 0) - Number(b.totalPrice || 0);
+      return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+    });
+  }, [orders, search, filterType, filterStatus, filterPayment, sortBy]);
 
   return (
     <div className="space-y-5">
@@ -214,7 +223,7 @@ export default function AdminOrdersClient({
 
       {/* Filters & Search Bar */}
       <div className="bg-white dark:bg-zinc-900 border border-[#E8EAEF] dark:border-zinc-800 rounded-[10px] p-3.5">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
             {[
               { id: "all", label: `All Orders (${stats.total})` },
@@ -225,7 +234,7 @@ export default function AdminOrdersClient({
                 key={tab.id}
                 type="button"
                 onClick={() => setFilterType(tab.id as any)}
-                className={`px-3.5 py-1.5 rounded-[5px] text-xs font-semibold transition-colors border ${
+                className={`h-9 px-4 !rounded-full text-xs font-semibold transition-colors border whitespace-nowrap ${
                   filterType === tab.id
                     ? "bg-indigo-600 text-white border-indigo-600"
                     : "bg-slate-50 text-slate-600 dark:bg-zinc-800 dark:text-zinc-300 border-slate-200 dark:border-zinc-700 hover:bg-slate-100 dark:hover:bg-zinc-700"
@@ -236,25 +245,26 @@ export default function AdminOrdersClient({
             ))}
           </div>
 
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 lg:max-w-xl justify-end">
-            <div className="relative flex-1 min-w-[200px]">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <div className="flex flex-wrap items-center gap-2.5 flex-1 lg:justify-end">
+            <div className="relative flex-1 min-w-[200px] max-w-xs">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search order #, customer, phone, tracking..."
-                className="w-full h-9 pl-9 pr-3 text-xs !rounded-[5px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-100 focus:outline-none focus:border-blue-600"
+                className="w-full h-9 pl-9 pr-4 text-xs !rounded-full border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-100 focus:outline-none focus:border-blue-600"
               />
             </div>
 
-            <div className="w-full sm:w-36 shrink-0">
+            <div className="w-full sm:w-auto shrink-0">
               <ModernSelect
                 value={filterPayment}
                 onChange={setFilterPayment}
                 ariaLabel="Filter by payment status"
                 align="right"
-                triggerClassName="h-9 !rounded-[5px]"
+                className="w-full sm:w-auto"
+                triggerClassName="h-9 !rounded-full px-4"
                 options={[
                   { value: "all", label: "All Payments" },
                   { value: "pending", label: "Pending" },
@@ -266,13 +276,14 @@ export default function AdminOrdersClient({
               />
             </div>
 
-            <div className="w-full sm:w-36 shrink-0">
+            <div className="w-full sm:w-auto shrink-0">
               <ModernSelect
                 value={filterStatus}
                 onChange={setFilterStatus}
                 ariaLabel="Filter orders by status"
                 align="right"
-                triggerClassName="h-9 !rounded-[5px]"
+                className="w-full sm:w-auto"
+                triggerClassName="h-9 !rounded-full px-4"
                 options={[
                   { value: "all", label: "All Statuses" },
                   { value: "pending", label: "Pending" },
@@ -284,10 +295,27 @@ export default function AdminOrdersClient({
               />
             </div>
 
+            <div className="w-full sm:w-auto shrink-0">
+              <ModernSelect
+                value={sortBy}
+                onChange={(val) => setSortBy(val as any)}
+                ariaLabel="Sort orders"
+                align="right"
+                className="w-full sm:w-auto"
+                triggerClassName="h-9 !rounded-full px-4"
+                options={[
+                  { value: "newest", label: "Sort: Newest (Desc)" },
+                  { value: "oldest", label: "Sort: Oldest (Asc)" },
+                  { value: "total-desc", label: "Amount: High to Low" },
+                  { value: "total-asc", label: "Amount: Low to High" },
+                ]}
+              />
+            </div>
+
             {selectedOrderIds.length > 0 && (
               <AdminButton
                 size="sm"
-                className="h-9 whitespace-nowrap !rounded-[5px]"
+                className="h-9 whitespace-nowrap !rounded-full px-4"
                 onClick={() => {
                   setBulkResult(null);
                   setBulkModalOpen(true);

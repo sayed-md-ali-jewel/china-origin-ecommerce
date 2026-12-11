@@ -36,6 +36,7 @@ export default function AdminProductTypesClient({
   const [types, setTypes] = useState<IProductType[]>(initialProductTypes);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [sortBy, setSortBy] = useState<"newest" | "oldest" | "name-asc" | "name-desc" | "order-asc">("newest");
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -58,7 +59,7 @@ export default function AdminProductTypesClient({
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return types.filter((t) => {
+    const list = types.filter((t) => {
       if (categoryFilter !== "all" && t.category !== categoryFilter) return false;
       if (!q) return true;
       return (
@@ -67,7 +68,16 @@ export default function AdminProductTypesClient({
         (t.description || "").toLowerCase().includes(q)
       );
     });
-  }, [types, search, categoryFilter]);
+    return [...list].sort((a, b) => {
+      if (sortBy === "oldest") {
+        return new Date((a as any).createdAt || 0).getTime() - new Date((b as any).createdAt || 0).getTime();
+      }
+      if (sortBy === "name-asc") return a.name.localeCompare(b.name);
+      if (sortBy === "name-desc") return b.name.localeCompare(a.name);
+      if (sortBy === "order-asc") return (a.order || 0) - (b.order || 0);
+      return new Date((b as any).createdAt || 0).getTime() - new Date((a as any).createdAt || 0).getTime();
+    });
+  }, [types, search, categoryFilter, sortBy]);
 
   const openCreateModal = () => {
     setEditingId(null);
@@ -168,28 +178,43 @@ export default function AdminProductTypesClient({
   return (
     <div className="space-y-3">
       {/* Toolbar */}
-      <div className="bg-white dark:bg-zinc-900 rounded-[5px] border border-[#E8EAEF] dark:border-zinc-800 p-3 flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
-          <div className="relative flex-1 min-w-[200px] max-w-xs rounded-[5px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus-within:border-blue-600 transition-colors">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+      <div className="bg-white dark:bg-zinc-900 rounded-[10px] border border-[#E8EAEF] dark:border-zinc-800 p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
+          <div className="relative flex-1 min-w-[200px] max-w-xs !rounded-full border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus-within:border-blue-600 transition-colors">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search product types..."
-              className="w-full h-9 pl-8 pr-3 !bg-transparent !border-0 !ring-0 text-xs text-slate-800 dark:text-zinc-100 focus:!outline-none"
+              className="w-full h-9 pl-9 pr-4 !bg-transparent !border-0 !ring-0 text-xs text-slate-800 dark:text-zinc-100 focus:!outline-none"
             />
           </div>
-          <div className="w-40">
+          <div className="w-auto shrink-0">
             <ModernSelect
               value={categoryFilter}
               onChange={setCategoryFilter}
               ariaLabel="Filter by Department"
-              triggerClassName="h-9 rounded-[5px] border-slate-200 text-xs"
+              triggerClassName="h-9 !rounded-full px-4 border-slate-200 text-xs"
               options={departmentOptions}
             />
           </div>
-          <span className="px-2.5 py-1 rounded-[5px] bg-[#FAFBFD] dark:bg-zinc-800 border border-[#E8EAEF] dark:border-zinc-700 text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
+          <div className="w-auto shrink-0">
+            <ModernSelect
+              value={sortBy}
+              onChange={(val) => setSortBy(val as any)}
+              ariaLabel="Sort Product Types"
+              triggerClassName="h-9 !rounded-full px-4 border-slate-200 text-xs"
+              options={[
+                { value: "newest", label: "Sort: Newest (Desc)" },
+                { value: "oldest", label: "Sort: Oldest (Asc)" },
+                { value: "name-asc", label: "Name: A–Z" },
+                { value: "name-desc", label: "Name: Z–A" },
+                { value: "order-asc", label: "Order: Low to High" },
+              ]}
+            />
+          </div>
+          <span className="h-9 inline-flex items-center px-3.5 !rounded-full bg-[#FAFBFD] dark:bg-zinc-800 border border-[#E8EAEF] dark:border-zinc-700 text-[11px] font-semibold text-slate-600 dark:text-zinc-300 whitespace-nowrap shrink-0">
             {activeCount} Active / {types.length} Total
           </span>
         </div>
@@ -197,7 +222,7 @@ export default function AdminProductTypesClient({
         <AdminButton
           variant="primary"
           size="sm"
-          className="!rounded-[5px] h-9 px-3.5"
+          className="!rounded-full h-9 px-4 shrink-0"
           onClick={openCreateModal}
         >
           <Plus className="w-3.5 h-3.5" /> Add Product Type

@@ -137,10 +137,30 @@ export interface ISiteSettingsData {
     copyrightText: string;
   };
   theme?: IStorefrontTheme;
+  productPage?: {
+    showDeliveryExchange: boolean;
+    deliveryExchangeNote?: string;
+  };
+  shipping?: {
+    insideDhakaFee: number;
+    outsideDhakaFee: number;
+    expressFee: number;
+    freeShippingThreshold: number;
+  };
 }
 
 export const DEFAULT_SITE_SETTINGS: ISiteSettingsData = {
   theme: DEFAULT_STOREFRONT_THEME,
+  productPage: {
+    showDeliveryExchange: true,
+    deliveryExchangeNote: "",
+  },
+  shipping: {
+    insideDhakaFee: 60,
+    outsideDhakaFee: 120,
+    expressFee: 150,
+    freeShippingThreshold: 2500,
+  },
   homePillars: [
     {
       id: "hp-1",

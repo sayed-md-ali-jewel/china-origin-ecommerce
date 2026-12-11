@@ -835,21 +835,21 @@ export default function ProductDetailsClient({
                 <span>Verified B2B</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <RotateCcw className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+                <RotateCcw className="h-3.5 w-3.5 text-[var(--sf-accent)] shrink-0" />
                 <span>7-Day Exchange</span>
               </div>
             </div>
-
-            {/* Product Details Accordions */}
-            <ProductAccordions
-              description={product.description}
-              fabricSpecs={(product as any).fabricSpecs}
-              fitGuide={(product as any).fitGuide}
-              bulletPoints={(product as any).bulletPoints}
-            />
           </div>
         </div>
       </div>
+
+      {/* Full-Width Horizontal Product Information Tabs */}
+      <ProductAccordions
+        description={product.description}
+        fabricSpecs={(product as any).fabricSpecs}
+        fitGuide={(product as any).fitGuide}
+        bulletPoints={(product as any).bulletPoints}
+      />
 
       {/* Complete the Look / Frequently Bought Together */}
       <FrequentlyBoughtTogether

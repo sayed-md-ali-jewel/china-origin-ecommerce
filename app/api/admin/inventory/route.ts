@@ -26,7 +26,7 @@ export async function GET(req: Request) {
     if (category !== "all") productQuery.category = category;
 
     const [products, orders, movements] = await Promise.all([
-      Product.find(productQuery).lean(),
+      Product.find(productQuery).sort({ createdAt: -1 }).lean(),
       Order.find({ orderStatus: { $ne: "cancelled" } })
         .select("items")
         .lean(),
@@ -82,6 +82,7 @@ export async function GET(req: Request) {
             remainingStock,
             purchasePrice,
             sellingPrice,
+            createdAt: p.createdAt,
           });
         });
       } else if (p.variantsStock && p.variantsStock.length > 0) {
@@ -102,6 +103,7 @@ export async function GET(req: Request) {
             remainingStock,
             purchasePrice,
             sellingPrice: baseSelling,
+            createdAt: p.createdAt,
           });
         });
       }

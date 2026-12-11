@@ -71,6 +71,7 @@ export default function AdminPOSClient({
   const [productSearch, setProductSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [subCategoryFilter, setSubCategoryFilter] = useState("all");
+  const [productSort, setProductSort] = useState<"newest" | "oldest" | "price-asc" | "price-desc" | "name-asc">("newest");
   const [selectedColorByProduct, setSelectedColorByProduct] = useState<Record<string, string>>({});
   const [catalogPage, setCatalogPage] = useState(1);
   const PRODUCTS_PER_PAGE = 6;
@@ -165,6 +166,7 @@ export default function AdminPOSClient({
           totalStock,
           minPrice,
           maxPrice,
+          createdAt: p.createdAt,
           colorGroups: Array.from(colorMap.values()),
           variantsList,
         };
@@ -201,7 +203,7 @@ export default function AdminPOSClient({
 
   const filteredProducts = useMemo(() => {
     const q = productSearch.trim().toLowerCase();
-    return groupedCatalog.filter((p) => {
+    const list = groupedCatalog.filter((p) => {
       if (categoryFilter !== "all" && p.category !== categoryFilter) return false;
       if (subCategoryFilter !== "all" && p.subCategory !== subCategoryFilter) {
         return false;
@@ -218,7 +220,16 @@ export default function AdminPOSClient({
         )
       );
     });
-  }, [groupedCatalog, productSearch, categoryFilter, subCategoryFilter]);
+    return [...list].sort((a, b) => {
+      if (productSort === "oldest") {
+        return new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime();
+      }
+      if (productSort === "price-asc") return a.minPrice - b.minPrice;
+      if (productSort === "price-desc") return b.minPrice - a.minPrice;
+      if (productSort === "name-asc") return a.title.localeCompare(b.title);
+      return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+    });
+  }, [groupedCatalog, productSearch, categoryFilter, subCategoryFilter, productSort]);
 
   const totalCatalogPages = Math.max(
     1,
@@ -479,9 +490,9 @@ export default function AdminPOSClient({
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <div className="relative flex-1 min-w-[180px]">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={productSearch}
@@ -490,11 +501,11 @@ export default function AdminPOSClient({
                       setCatalogPage(1);
                     }}
                     placeholder="Search by title, Style ID, or SKU..."
-                    className="w-full h-9 pl-9 pr-3 text-xs !rounded-[5px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus:outline-none focus:border-blue-600"
+                    className="w-full h-9 pl-9 pr-4 text-xs !rounded-full border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus:outline-none focus:border-blue-600"
                   />
                 </div>
 
-                <div className="w-full sm:w-40 shrink-0">
+                <div className="w-full sm:w-auto shrink-0">
                   <ModernSelect
                     value={categoryFilter}
                     onChange={(val) => {
@@ -503,12 +514,12 @@ export default function AdminPOSClient({
                       setCatalogPage(1);
                     }}
                     ariaLabel="Filter by product category"
-                    triggerClassName="h-9 !rounded-[5px]"
+                    triggerClassName="h-9 !rounded-full px-4"
                     options={categoryOptions}
                   />
                 </div>
 
-                <div className="w-full sm:w-44 shrink-0">
+                <div className="w-full sm:w-auto shrink-0">
                   <ModernSelect
                     value={subCategoryFilter}
                     onChange={(val) => {
@@ -517,8 +528,28 @@ export default function AdminPOSClient({
                     }}
                     ariaLabel="Filter by product type"
                     align="right"
-                    triggerClassName="h-9 !rounded-[5px]"
+                    triggerClassName="h-9 !rounded-full px-4"
                     options={productTypeOptions}
+                  />
+                </div>
+
+                <div className="w-full sm:w-auto shrink-0">
+                  <ModernSelect
+                    value={productSort}
+                    onChange={(val) => {
+                      setProductSort(val as any);
+                      setCatalogPage(1);
+                    }}
+                    ariaLabel="Sort products"
+                    align="right"
+                    triggerClassName="h-9 !rounded-full px-4"
+                    options={[
+                      { value: "newest", label: "Sort: Newest (Desc)" },
+                      { value: "oldest", label: "Sort: Oldest (Asc)" },
+                      { value: "price-desc", label: "Price: High to Low" },
+                      { value: "price-asc", label: "Price: Low to High" },
+                      { value: "name-asc", label: "Name: A–Z" },
+                    ]}
                   />
                 </div>
               </div>

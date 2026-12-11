@@ -224,6 +224,10 @@ const SiteSettingsSchema = new Schema<ISiteSettingsDoc>(
       tabActiveText: { type: String, default: "#FFFFFF" },
       borderColor: { type: String, default: "#E4E4E7" },
     },
+    productPage: {
+      showDeliveryExchange: { type: Boolean, default: true },
+      deliveryExchangeNote: { type: String, default: "" },
+    },
   },
   { timestamps: true }
 );

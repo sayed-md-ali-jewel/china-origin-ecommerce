@@ -257,8 +257,12 @@ export async function processValidatedOrder(
           const updatedProduct = await Product.findOneAndUpdate(
             {
               _id: product._id,
-              "variants._id": matchedVariant._id,
-              "variants.stock": { $gte: quantity },
+              variants: {
+                $elemMatch: {
+                  _id: matchedVariant._id,
+                  stock: { $gte: quantity },
+                },
+              },
             },
             { $inc: { "variants.$.stock": -quantity } },
             { new: true }

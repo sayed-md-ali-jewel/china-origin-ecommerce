@@ -71,6 +71,9 @@ export default function AdminInventoryClient() {
   const [search, setSearch] = useState("");
   const [stockFilter, setStockFilter] = useState("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
+  const [sortBy, setSortBy] = useState<
+    "newest" | "oldest" | "remaining-desc" | "remaining-asc" | "sold-desc" | "name-asc"
+  >("newest");
 
   const [expandedProducts, setExpandedProducts] = useState<Set<string>>(new Set());
   const [expandedMovements, setExpandedMovements] = useState<Set<string>>(new Set());
@@ -142,6 +145,7 @@ export default function AdminInventoryClient() {
         productId,
         productTitle: first.productTitle,
         styleId: first.styleId,
+        createdAt: first.createdAt,
         variants,
         colorCount: colors.size,
         sizeCount: sizes.size,
@@ -151,10 +155,19 @@ export default function AdminInventoryClient() {
         lowStockCount,
         outOfStockCount,
         stockValue,
-      });
+      } as ConsolidatedProductGroup & { createdAt?: string });
     }
-    return groups;
-  }, [items]);
+    return groups.sort((a: any, b: any) => {
+      if (sortBy === "oldest") {
+        return new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime();
+      }
+      if (sortBy === "remaining-desc") return b.totalRemaining - a.totalRemaining;
+      if (sortBy === "remaining-asc") return a.totalRemaining - b.totalRemaining;
+      if (sortBy === "sold-desc") return b.totalSold - a.totalSold;
+      if (sortBy === "name-asc") return a.productTitle.localeCompare(b.productTitle);
+      return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+    });
+  }, [items, sortBy]);
 
   const filteredMovements = useMemo(() => {
     const q = (styleIdFilter || search).trim().toLowerCase();
@@ -469,16 +482,16 @@ export default function AdminInventoryClient() {
 
       {/* Filter Bar */}
       <div className="bg-white dark:bg-zinc-900 border border-[#E8EAEF] dark:border-zinc-800 rounded-[10px] p-3.5">
-        <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap items-stretch sm:items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative flex-1 min-w-[200px]">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && fetchInventory()}
               placeholder="Search product, SKU, color..."
-              className="w-full h-9 pl-9 pr-3 text-xs !rounded-[5px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-100 focus:outline-none focus:border-blue-600"
+              className="w-full h-9 pl-9 pr-4 text-xs !rounded-full border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-100 focus:outline-none focus:border-blue-600"
             />
           </div>
 
@@ -488,14 +501,14 @@ export default function AdminInventoryClient() {
             onChange={(e) => setStyleIdFilter(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && fetchInventory()}
             placeholder="Style ID (e.g. 6400-navy)"
-            className="h-9 px-3 text-xs w-full sm:w-44 !rounded-[5px] border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-100 focus:outline-none focus:border-blue-600 shrink-0"
+            className="h-9 px-4 text-xs w-full sm:w-44 !rounded-full border border-slate-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-slate-800 dark:text-zinc-100 focus:outline-none focus:border-blue-600 shrink-0"
           />
 
-          <div className="w-full sm:w-40 shrink-0">
+          <div className="w-full sm:w-auto shrink-0">
             <ModernSelect
               value={stockFilter}
               onChange={setStockFilter}
-              triggerClassName="h-9 !rounded-[5px]"
+              triggerClassName="h-9 !rounded-full px-4"
               options={[
                 { value: "all", label: "All Stock Levels" },
                 { value: "low", label: "Low Stock (≤ 10)" },
@@ -504,11 +517,11 @@ export default function AdminInventoryClient() {
             />
           </div>
 
-          <div className="w-full sm:w-36 shrink-0">
+          <div className="w-full sm:w-auto shrink-0">
             <ModernSelect
               value={categoryFilter}
               onChange={setCategoryFilter}
-              triggerClassName="h-9 !rounded-[5px]"
+              triggerClassName="h-9 !rounded-full px-4"
               options={[
                 { value: "all", label: "All Categories" },
                 { value: "men", label: "Men" },
@@ -520,10 +533,31 @@ export default function AdminInventoryClient() {
             />
           </div>
 
+          <div className="w-full sm:w-auto shrink-0">
+            <ModernSelect
+              value={sortBy}
+              onChange={(val) => {
+                setSortBy(val as any);
+                setPage(1);
+              }}
+              ariaLabel="Sort inventory"
+              align="right"
+              triggerClassName="h-9 !rounded-full px-4"
+              options={[
+                { value: "newest", label: "Sort: Newest (Desc)" },
+                { value: "oldest", label: "Sort: Oldest (Asc)" },
+                { value: "remaining-desc", label: "Stock: High to Low" },
+                { value: "remaining-asc", label: "Stock: Low to High" },
+                { value: "sold-desc", label: "Sold: High to Low" },
+                { value: "name-asc", label: "Product: A–Z" },
+              ]}
+            />
+          </div>
+
           <button
             type="button"
             onClick={fetchInventory}
-            className="h-9 px-4 !rounded-[5px] bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors shrink-0"
+            className="h-9 px-5 !rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors shrink-0"
           >
             Apply
           </button>

@@ -3,6 +3,7 @@
 import { useCartStore } from "@/store/useCartStore";
 import { groupCartItems } from "@/lib/cartGrouping";
 import { formatCurrency } from "@/lib/utils";
+import { useSiteSettings } from "@/components/layout/StorefrontShell";
 import { ShoppingBag, X, Plus, Minus, ArrowRight, Trash2, Sparkles } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -21,6 +22,8 @@ export default function CartDrawer() {
     getItemCount,
   } = useCartStore();
 
+  const siteSettings = useSiteSettings();
+  const freeThreshold = siteSettings.shipping?.freeShippingThreshold ?? 2500;
   const subtotal = getSubtotal();
   const itemCount = getItemCount();
 
@@ -305,26 +308,28 @@ export default function CartDrawer() {
               {items.length > 0 && (
                 <div className="px-6 py-5 border-t border-zinc-100 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 space-y-3">
                   {/* Free Delivery Progress Bar */}
-                  <div className="p-3 bg-[var(--sf-surface-bg)] dark:bg-zinc-800 rounded-lg border border-[var(--sf-border)] dark:border-zinc-700 space-y-1.5">
-                    <div className="flex justify-between items-center text-xs font-semibold">
-                      <span>
-                        {subtotal >= 150
-                          ? "🎉 You unlocked Free Express Shipping!"
-                          : `Add ${formatCurrency(150 - subtotal)} more for Free Shipping`}
-                      </span>
-                      <span className="text-[var(--sf-accent)] font-bold">
-                        {Math.min(100, Math.round((subtotal / 150) * 100))}%
-                      </span>
+                  {freeThreshold > 0 && (
+                    <div className="p-3 bg-[var(--sf-surface-bg)] dark:bg-zinc-800 rounded-lg border border-[var(--sf-border)] dark:border-zinc-700 space-y-1.5">
+                      <div className="flex justify-between items-center text-xs font-semibold">
+                        <span>
+                          {subtotal >= freeThreshold
+                            ? "🎉 You unlocked Free Express Shipping!"
+                            : `Add ${formatCurrency(freeThreshold - subtotal)} more for Free Shipping`}
+                        </span>
+                        <span className="text-[var(--sf-accent)] font-bold">
+                          {Math.min(100, Math.round((subtotal / freeThreshold) * 100))}%
+                        </span>
+                      </div>
+                      <div className="w-full bg-zinc-100 dark:bg-zinc-700 h-2 rounded-full overflow-hidden">
+                        <div
+                          className="bg-[var(--sf-accent)] h-full rounded-full transition-all duration-500"
+                          style={{
+                            width: `${Math.min(100, Math.round((subtotal / freeThreshold) * 100))}%`,
+                          }}
+                        />
+                      </div>
                     </div>
-                    <div className="w-full bg-zinc-100 dark:bg-zinc-700 h-2 rounded-full overflow-hidden">
-                      <div
-                        className="bg-[var(--sf-accent)] h-full rounded-full transition-all duration-500"
-                        style={{
-                          width: `${Math.min(100, Math.round((subtotal / 150) * 100))}%`,
-                        }}
-                      />
-                    </div>
-                  </div>
+                  )}
 
                   <div className="flex justify-between text-sm">
                     <span className="text-zinc-500">Subtotal</span>

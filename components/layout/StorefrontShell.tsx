@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import Navbar from "@/components/layout/Navbar";
@@ -15,6 +15,12 @@ import { themeToCssVariables } from "@/lib/themePresets";
 
 interface StorefrontShellProps {
   children: React.ReactNode;
+}
+
+const SiteSettingsContext = createContext<ISiteSettingsData>(DEFAULT_SITE_SETTINGS);
+
+export function useSiteSettings(): ISiteSettingsData {
+  return useContext(SiteSettingsContext);
 }
 
 let cachedSiteSettings: ISiteSettingsData | null = null;
@@ -117,14 +123,16 @@ export default function StorefrontShell({ children }: StorefrontShellProps) {
   const themeVars = themeToCssVariables(siteSettings?.theme);
 
   return (
-    <div
-      style={themeVars as React.CSSProperties}
-      className="min-h-screen flex flex-col overflow-x-clip bg-[var(--sf-page-bg)] dark:bg-zinc-950 transition-colors"
-    >
-      <CartDrawer />
-      <Navbar settings={siteSettings} isLoading={!settingsLoaded} />
-      <main className="flex-1 min-w-0">{children}</main>
-      <Footer settings={siteSettings} />
-    </div>
+    <SiteSettingsContext.Provider value={siteSettings}>
+      <div
+        style={themeVars as React.CSSProperties}
+        className="min-h-screen flex flex-col overflow-x-clip bg-[var(--sf-page-bg)] dark:bg-zinc-950 transition-colors"
+      >
+        <CartDrawer />
+        <Navbar settings={siteSettings} isLoading={!settingsLoaded} />
+        <main className="flex-1 min-w-0">{children}</main>
+        <Footer settings={siteSettings} />
+      </div>
+    </SiteSettingsContext.Provider>
   );
 }
